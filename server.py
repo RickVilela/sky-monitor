@@ -24,7 +24,7 @@ from config_store import (DEFAULTS, ID, MEDIA_EXTENSIONS, clean_config, obj, rea
                           revision, text, write_json)
 from win_audio import AudioSpectrum
 
-VERSION = '4.0.1-beta'
+VERSION = '4.0.2-beta'
 SUPPORT_EMAIL = 'henrique.vilela.f159@gmail.com'
 root = Path(__file__).resolve().parent
 data_dir = Path(os.environ.get('SKY_DATA_DIR', root))
@@ -90,6 +90,45 @@ def same_origin():
 
 def no_cache(response):
     response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
+_hosts = {'at': 0.0, 'names': set()}
+
+
+def allowed_hosts():
+    """Nomes pelos quais o Sky Monitor pode ser acessado: o próprio PC e os endereços dele na rede."""
+    now = time.monotonic()
+    if now - _hosts['at'] > 30:
+        names = {'localhost', '127.0.0.1', '::1'}
+        names.update(addresses())
+        computer = socket.gethostname().lower()
+        names.update({computer, computer + '.local', computer + '.lan'})
+        if os.environ.get('SKY_HTTPS_HOST'):
+            names.add(os.environ['SKY_HTTPS_HOST'].lower())
+        _hosts.update(at=now, names=names)
+    return _hosts['names']
+
+
+@app.before_request
+def check_host():
+    """Bloqueia o "DNS rebinding": um site malicioso que finge ser o PC para ler dados locais."""
+    host = (request.host or '').lower()
+    name = host[1:host.index(']')] if host.startswith('[') else host.rsplit(':', 1)[0]
+    if name not in allowed_hosts():
+        _hosts['at'] = 0  # a rede pode ter mudado: confere de novo no próximo pedido
+        if name not in allowed_hosts():
+            abort(403)
+
+
+@app.after_request
+def security_headers(response):
+    """Outros sites não podem embutir o Studio (clickjacking) nem fazer o navegador adivinhar tipos."""
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'same-origin')
+    if not response.headers.get('Content-Security-Policy'):
+        response.headers['Content-Security-Policy'] = "frame-ancestors 'self'"
     return response
 
 

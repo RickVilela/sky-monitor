@@ -75,6 +75,10 @@
 - O **cabo USB fica ligado o tempo todo**, do PC ao celular — ele só carrega; os dados vão pelo Wi-Fi.
 - **Recomendado:** ative a **proteção de carregamento** do celular (Samsung: *Bateria → Proteção da bateria*; iPhone: *Bateria → Carregamento → Limite de 80%*), para a bateria não ficar sempre em 100%.
 
+## Segurança
+
+O Studio só abre no próprio PC, sites maliciosos não conseguem comandá-lo e as atualizações automáticas só são instaladas se vierem do repositório oficial **com assinatura digital** do projeto. Detalhes e como reportar falhas em [SECURITY.md](SECURITY.md).
+
 ## Privacidade
 
 Tudo roda no seu PC e na sua rede. Nada é enviado para servidores do projeto (eles não existem).
@@ -94,6 +98,8 @@ Também ajuda muito: deixar uma ⭐, abrir *issues* com bugs e ideias, e mandar 
 
 ```
 servidor.pyw        inicia o servidor sem janela (porta 8765)
+updater.py          atualização automática (só instala .zip assinado)
+tools/assinar_versao.py  assina o .zip de uma versão antes de publicar
 server.py           rotas HTTP/WebSocket (Flask)
 companion.py        o que o personagem percebe: jogos, uso, lembretes, clima
 assistant_state.py  estado do assistente e preferências

@@ -3,6 +3,7 @@
 Configurações, personagens enviados, mídia, chave da extensão e registros ficam intactos.
 Antes de trocar, os arquivos antigos vão para .atualizacoes/<versão>/ (cópia de segurança).
 """
+import base64
 import io
 import json
 import os
@@ -22,6 +23,9 @@ REPO = 'RickVilela/sky-monitor'
 API = f'https://api.github.com/repos/{REPO}/releases/latest'
 DOWNLOAD_PREFIX = f'https://github.com/{REPO}/releases/download/'
 CHECK_EVERY = 6 * 3600
+# Chave pública de quem publica as versões. Só instalamos um .zip assinado pela chave privada
+# correspondente (guardada fora do repositório). Uma conta do GitHub invadida não basta.
+PUBLIC_KEY = 'NyR+RsBO7JD167/IYNeIo5eJdLGuHcJEr9EXfQQBdjA='
 MAX_ZIP = 300 * 1024 * 1024
 # Nunca sobrescritos nem apagados: dados de quem usa.
 KEEP = {'settings.json', 'assistant.json', 'profiles.json', 'media-library.json', 'camera.json', 'updates.json',
@@ -46,7 +50,7 @@ class Updater:
         self.log = logger
         self.path = Path(data_dir) / 'updates.json'
         self.lock = threading.Lock()
-        self.state = {'checking': False, 'available': None, 'notes': '', 'url': '', 'page': '',
+        self.state = {'checking': False, 'available': None, 'notes': '', 'url': '', 'sig': '', 'page': '',
                       'error': '', 'applying': False, 'checkedAt': 0}
         self.dev = (self.root / '.git').exists()  # pasta de desenvolvimento: nunca se atualiza sozinha
 
@@ -85,12 +89,15 @@ class Updater:
             with urlopen(request, timeout=15) as response:
                 release = json.load(response)
             tag = release.get('tag_name', '')
-            asset = next((a for a in release.get('assets', []) if a.get('name', '').endswith('.zip')), None)
+            assets = release.get('assets', [])
+            asset = next((a for a in assets if a.get('name', '').endswith('.zip')), None)
+            sig = next((a for a in assets if asset and a.get('name') == asset['name'] + '.sig'), None)
             newer = version_key(tag) > version_key(self.version)
             with self.lock:
                 self.state.update(available=tag.lstrip('v') if newer else None,
                                   notes=(release.get('body') or '')[:4000], page=release.get('html_url', ''),
-                                  url=asset['browser_download_url'] if (asset and newer) else '')
+                                  url=asset['browser_download_url'] if (asset and newer) else '',
+                                  sig=sig['browser_download_url'] if (sig and newer) else '')
         except (OSError, ValueError, KeyError) as error:
             with self.lock:
                 self.state['error'] = 'Não foi possível verificar atualizações agora.'
@@ -104,16 +111,17 @@ class Updater:
         with self.lock:
             if self.state['applying']:
                 return False
-            url = self.state['url']
+            url, sig = self.state['url'], self.state['sig']
             if not url:
                 return False
             self.state.update(applying=True, error='')
         try:
             if self.dev:
                 raise RuntimeError('Esta é uma pasta de desenvolvimento (Git). Atualize com git pull.')
-            if not url.startswith(DOWNLOAD_PREFIX):
-                raise RuntimeError('Endereço de atualização inesperado.')
+            if not url.startswith(DOWNLOAD_PREFIX) or not sig.startswith(DOWNLOAD_PREFIX):
+                raise RuntimeError('Endereço de atualização inesperado ou versão sem assinatura.')
             data = self.download(url)
+            self.verify(data, self.download(sig))
             files = self.extract(data)
             self.backup_and_replace(files)
             self.install_requirements()
@@ -133,6 +141,17 @@ class Updater:
         if len(data) > MAX_ZIP:
             raise RuntimeError('Arquivo de atualização grande demais.')
         return data
+
+    @staticmethod
+    def verify(data, signature):
+        """Confere a assinatura digital do .zip. Sem assinatura válida, nada é instalado."""
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        try:
+            key = Ed25519PublicKey.from_public_bytes(base64.b64decode(PUBLIC_KEY))
+            key.verify(base64.b64decode(signature.strip()), data)
+        except (InvalidSignature, ValueError):
+            raise RuntimeError('Assinatura da atualização inválida. Por segurança, nada foi instalado.') from None
 
     def extract(self, data):
         """Lê o .zip e devolve {caminho relativo: conteúdo}, sem a pasta de topo 'Sky Monitor/'."""

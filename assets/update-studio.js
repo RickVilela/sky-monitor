@@ -27,7 +27,9 @@
     }
     box.dataset.state = 'ready';
     const text = document.createElement('p');
-    text.innerHTML = '<b>Nova versão ' + status.available + ' disponível.</b> Suas configurações e personagens são mantidos.';
+    const strong = document.createElement('b');
+    strong.textContent = 'Nova versão ' + status.available + ' disponível.';
+    text.append(strong, ' Suas configurações e personagens são mantidos.');
     const go = document.createElement('button');
     go.className = 'button primary';
     go.type = 'button';
