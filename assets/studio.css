@@ -306,3 +306,13 @@ h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(25px,3
 @keyframes update-spin{to{transform:rotate(360deg)}}
 .update-auto{display:flex;gap:8px;align-items:center;font-size:13px;color:#dbe6f5;margin:6px 0 10px;cursor:pointer}
 .update-auto input{accent-color:#79d8f0}
+
+/* Topo da prévia: se ajusta à largura da própria prévia (colunas estreitas não quebram nem cortam). */
+.stage-panel{container-type:inline-size}
+.panel-bar{height:auto;min-height:44px;flex-wrap:wrap;row-gap:6px;padding-block:6px}
+.panel-label{min-width:0;flex:1 1 auto}
+.panel-label strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orientation-toggle{flex:none;margin-left:0}
+.orientation-toggle button,.view-options{white-space:nowrap;flex:none}
+@container (max-width:470px){.stage-panel .panel-label strong{display:none}}
+@container (max-width:330px){.stage-panel .orientation-toggle button{padding:7px 8px}}

@@ -24,7 +24,7 @@ from config_store import (DEFAULTS, ID, MEDIA_EXTENSIONS, clean_config, obj, rea
                           revision, text, write_json)
 from win_audio import AudioSpectrum
 
-VERSION = '4.0.2-beta'
+VERSION = '4.0.3-beta'
 SUPPORT_EMAIL = 'henrique.vilela.f159@gmail.com'
 root = Path(__file__).resolve().parent
 data_dir = Path(os.environ.get('SKY_DATA_DIR', root))

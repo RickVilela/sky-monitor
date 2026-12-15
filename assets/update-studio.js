@@ -63,12 +63,20 @@
     } catch (error) {ui?.message(error.message, true);}
   }
 
+  // Servidor antigo (aberto antes de existir o atualizador): explica em vez de ficar "Verificando…".
+  let outdatedServer = false;
   async function refresh() {
-    try {status = await api('/update/status'); banner(); paintGroup();} catch (_) {}
+    try {status = await api('/update/status'); outdatedServer = false; banner(); paintGroup();}
+    catch (_) {outdatedServer = true; paintGroup();}
   }
 
   function paintGroup() {
     const line = $('update-line');
+    if (line && outdatedServer && !status) {
+      line.firstElementChild.dataset.state = 'wait';
+      line.lastElementChild.textContent = 'O Sky Monitor que está rodando é de antes das atualizações automáticas. Reinicie o PC (ou o Sky Monitor) para ativar.';
+      return;
+    }
     if (!line || !status) return;
     line.firstElementChild.dataset.state = status.available ? 'wait' : 'ok';
     line.lastElementChild.textContent = status.dev ? 'Versão ' + status.current + ' · pasta de desenvolvimento (atualize com git pull)'
