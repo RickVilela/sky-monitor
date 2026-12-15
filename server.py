@@ -24,7 +24,7 @@ from config_store import (DEFAULTS, ID, MEDIA_EXTENSIONS, clean_config, obj, rea
                           revision, text, write_json)
 from win_audio import AudioSpectrum
 
-VERSION = '4.0.5-beta'
+VERSION = '4.0.6-beta'
 SUPPORT_EMAIL = 'henrique.vilela.f159@gmail.com'
 root = Path(__file__).resolve().parent
 data_dir = Path(os.environ.get('SKY_DATA_DIR', root))
@@ -586,7 +586,8 @@ def avatar_file(key):
     if path is None:
         abort(404)
     response = send_file(path, mimetype='model/gltf-binary', conditional=True)
-    response.headers['Cache-Control'] = 'max-age=86400'
+    response.headers['Cache-Control'] = 'no-cache'
+    response.headers['X-Sky-Flip'] = '1' if (avatars.info(key) or {}).get('flip') else '0'
     return response
 
 
@@ -601,6 +602,15 @@ def avatar_save(key):
     """Salva o personagem testado no provador com o nome escolhido (ou renomeia)."""
     local()
     saved = avatars.save(key, obj(request.get_json()).get('name'))
+    if saved is None:
+        abort(404)
+    return no_cache(jsonify(id=key, **saved))
+
+
+@app.post('/avatar/custom/<key>/flip')
+def avatar_flip(key):
+    local()
+    saved = avatars.set_flip(key, obj(request.get_json()).get('flip'))
     if saved is None:
         abort(404)
     return no_cache(jsonify(id=key, **saved))

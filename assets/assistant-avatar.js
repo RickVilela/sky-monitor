@@ -114,6 +114,25 @@ class SpecularGlossiness {
   }
 }
 
+// Personagem de costas: num personagem de frente para a câmera, o braço esquerdo fica à direita da tela.
+// "flip" é a escolha manual salva no provador e inverte o resultado automático.
+function orientFront(scene, flip) {
+  scene.updateMatrixWorld(true);
+  let left, right;
+  scene.traverse(bone => {
+    if (!bone.isBone) return;
+    const part = bonePart(bone.name);
+    if (!left && /^left(arm|hand|upleg)$/.test(part)) left = bone;
+    if (!right && /^right(arm|hand|upleg)$/.test(part)) right = bone;
+  });
+  const backwards = Boolean(left && right
+    && left.getWorldPosition(new T.Vector3()).x < right.getWorldPosition(new T.Vector3()).x);
+  if (backwards !== flip) {
+    scene.rotation.y += Math.PI;
+    scene.updateMatrixWorld(true);
+  }
+}
+
 // Base, chão ou pedestal que vem junto com o personagem: esconde para enquadrar só ele.
 function hideBase(scene) {
   scene.updateMatrixWorld(true);
@@ -132,7 +151,7 @@ function hideBase(scene) {
   });
 }
 
-async function loadImported(skin, signal) {
+async function loadImported(skin, signal, fresh) {
   const {GLTFLoader} = await import('./vendor/loaders/GLTFLoader.js');
   const url = new URL(modelPath(skin),location.origin);
   const manager = new T.LoadingManager();
@@ -141,12 +160,13 @@ async function loadImported(skin, signal) {
     if (resolved.href === url.href || (resolved.protocol === 'blob:' && resolved.origin === location.origin)) return source;
     throw new Error('O avatar precisa conter todos os próprios arquivos.');
   });
-  const response = await fetch(url,{signal,cache:skin.startsWith('custom-') ? 'default' : 'force-cache'});
+  const response = await fetch(url,{signal,cache:fresh ? 'no-store' : skin.startsWith('custom-') ? 'no-cache' : 'force-cache'});
   if (!response.ok) throw new Error('Modelo 3D indisponível.');
   const loader = new GLTFLoader(manager);
   loader.register(parser => new SpecularGlossiness(parser));
   const gltf = await loader.parseAsync(await response.arrayBuffer(),new URL('.',url).href);
   hideBase(gltf.scene);
+  orientFront(gltf.scene, response.headers.get('X-Sky-Flip') === '1');
   const figure = new T.Group(), pivot = new T.Group();
   pivot.add(gltf.scene);
   figure.add(pivot);
@@ -183,10 +203,13 @@ async function loadImported(skin, signal) {
   };
   frameModel(false);
 
+  // Muitos modelos dizem ser "animados" mas só trazem uma pose parada (A-pose, T-pose, duração zero).
+  // Essas são ignoradas: o personagem usa os movimentos do próprio Sky Monitor.
   let mixer;
-  if (gltf.animations.length) {
+  const real = gltf.animations.filter(clip => clip.duration > .25 && !/\b[at][-_ ]?pose\b|bind|rest|reference/i.test(clip.name));
+  if (real.length) {
     mixer = new T.AnimationMixer(gltf.scene);
-    const clip = gltf.animations.find(animation => /idle|stand|breath/i.test(animation.name)) || gltf.animations[0];
+    const clip = real.find(animation => /idle|stand|breath/i.test(animation.name)) || real[0];
     mixer.clipAction(clip).play();
   }
   const arms = ['right','left'].map((side,index) => ({side:index ? 1 : -1,
@@ -507,7 +530,8 @@ function mount(host, interactive) {
   }
 
   let wantFull = false;
-  return ({skin, mood:state, enabled, music:playing, reaction, fullBody}) => {
+  let lastVersion;
+  return ({skin, mood:state, enabled, music:playing, reaction, fullBody, version}) => {
     wantFull = Boolean(fullBody);
     musicOn = Boolean(playing);
     if (reaction && Object.hasOwn(reactionDurations,reaction.kind)) {
@@ -515,7 +539,9 @@ function mount(host, interactive) {
       if (key !== playback?.key) playback = {key,kind:reaction.kind,started:null};
     }
     active = Boolean(enabled && supports(skin));
-    if (active && skin !== lastSkin) {
+    if (active && (skin !== lastSkin || (version !== undefined && version !== lastVersion))) {
+      const fresh = version !== undefined && version !== lastVersion && skin === lastSkin;
+      lastVersion = version;
       const turn = ++generation;
       loading?.abort();
       if (model) {
@@ -528,7 +554,7 @@ function mount(host, interactive) {
       if (interactive) canvas.title = 'Arraste para girar. Dê dois cliques para alternar o enquadramento.';
       {
         loading = new AbortController();
-        loadImported(skin,loading.signal).then(imported => {
+        loadImported(skin,loading.signal,fresh).then(imported => {
           if (turn !== generation) {dispose(imported); return;}
           model = imported;
           if (wantFull) model.frameModel(true);

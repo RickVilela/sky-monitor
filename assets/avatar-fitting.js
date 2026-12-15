@@ -54,6 +54,21 @@
     input.placeholder = 'Ex.: Cowboy';
     label.append(input);
     side.append(label);
+    // De costas ou de lado? Um clique vira o personagem; a escolha fica salva com ele.
+    let flipped = Boolean(info.flip);
+    if (info.id.startsWith('custom-')) {
+      const turn = el('button', 'button quiet', '↻ Virar de frente');
+      turn.type = 'button';
+      turn.onclick = async () => {
+        flipped = !flipped;
+        try {
+          await ui.request('/avatar/custom/' + info.id + '/flip', ui.jsonOptions({flip:flipped}));
+          version++;
+          show(null);
+        } catch (error) {ui.message(error.message, true);}
+      };
+      side.append(el('p', 'hint', 'Está de costas ou de lado?'), turn);
+    }
     const actions = el('div', 'fitting-actions');
     const save = el('button', 'button primary', info.saved ? 'Salvar nome' : 'Salvar personagem');
     save.type = 'button';
@@ -66,7 +81,8 @@
     dialog.showModal();
     input.focus();
 
-    const show = reaction => window.SkyAvatar3D?.show(host, {skin:info.id, mood:'idle', enabled:true, interactive:true, fullBody:true, reaction});
+    let version = 0;
+    const show = reaction => window.SkyAvatar3D?.show(host, {skin:info.id, mood:'idle', enabled:true, interactive:true, fullBody:true, reaction, version});
     show(null);
     let step = 0;
     const play = () => {

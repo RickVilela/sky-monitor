@@ -92,6 +92,18 @@ class AvatarLibrary:
             write_json(self.catalog_path, entries)
             return entries[key]
 
+    def set_flip(self, key, flip):
+        """Guarda se o personagem deve ser virado (escolha do botão Virar no provador)."""
+        if not CUSTOM.fullmatch(key):
+            return None
+        with self.lock:
+            entries = self.catalog()
+            if key not in entries:
+                return None
+            entries[key]['flip'] = bool(flip)
+            write_json(self.catalog_path, entries)
+            return entries[key]
+
     def remove(self, key):
         if not CUSTOM.fullmatch(key):
             return False
