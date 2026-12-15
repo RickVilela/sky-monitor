@@ -187,7 +187,7 @@
     find.href = SkyFitting.SEARCH;
     find.target = '_blank';
     find.rel = 'noopener';
-    own.append(ui.create('p','hint','Tenha seu próprio personagem: procure um modelo, baixe no formato .glb (no Sketchfab: Download → glTF Binary) e importe. Você vê ele se mexendo antes de salvar.'),
+    own.append(ui.create('p','hint','Tenha seu próprio personagem: o link já mostra modelos grátis com animação (selo “Animated”), que se mexem melhor. Baixe em Download → glTF Binary (.glb) e importe. Você vê ele se mexendo antes de salvar.'),
       find, ui.button('2. Importar modelo baixado (.glb)',() => SkyFitting.importFile(ui, after),'primary','upload'));
     const mine = data.skins.filter(([id]) => id.startsWith('custom-'));
     if (mine.length) {

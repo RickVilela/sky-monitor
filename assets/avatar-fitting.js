@@ -5,7 +5,8 @@
     ['wave','Acenando'], ['dance','Dançando'], ['jump','Pulando'], ['spin','Girando'],
     ['stretch','Espreguiçando'], ['lookaround','Olhando em volta'], ['nod','Concordando'], ['celebrate','Comemorando'],
   ];
-  const SEARCH = 'https://sketchfab.com/search?features=downloadable&type=models&q=character+rigged';
+  // Só modelos que podem ser baixados E têm animação (logo, têm esqueleto e se mexem de verdade).
+  const SEARCH = 'https://sketchfab.com/search?features=downloadable+animated&type=models&q=character&sort_by=-likeCount';
   let dialog, timer;
 
   function el(tag, className, text) {

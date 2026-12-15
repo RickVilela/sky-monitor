@@ -79,15 +79,13 @@ uniform mat4 uToModel, uFromModel;`)
   let bendX = 0, bendZ = 0;
   return {
     update(pose, t, breath, shift, gaze) {
-      const dance = pose.dance || 0, groove = pose.groove || 0, crouch = pose.crouch || 0;
-      // O topo acompanha com um pequeno atraso (parece ter peso, não um bloco rígido).
-      const targetX = pose.sway*.34 + shift*.03 + dance*groove*.24 + pose.wave*pose.waveSwing*.11 - pose.notice*.06;
-      const targetZ = pose.lean*.7 + pose.nod*.4 - crouch*.18 + pose.cheer*-.05;
-      bendX += (targetX - bendX)*.35; bendZ += (targetZ - bendZ)*.35;
-      shared.uBend.value.set(bendX, bendZ);
-      shared.uTwist.value = pose.look*.7 + gaze.x*.4;
-      shared.uSquash.value = -crouch*.16 + (pose.hop || 0)*.09 + breath*.007 - dance*Math.abs(groove)*.05 + pose.cheer*.03;
-      shared.uBreath.value = breath*.03 + (pose.yawn || 0)*.07;
+      // Sem esqueleto, o corpo NÃO se dobra (ficava com cara de gelatina): só uma respiração leve
+      // e um amortecimento mínimo ao pousar do pulo. O movimento vem do corpo inteiro (ver react).
+      const crouch = pose.crouch || 0;
+      shared.uBend.value.set(0, 0);
+      shared.uTwist.value = 0;
+      shared.uSquash.value = -crouch*.035 + breath*.004;
+      shared.uBreath.value = breath*.012;
     },
   };
 }
@@ -236,7 +234,17 @@ async function loadImported(skin, signal) {
     updateGaze(time, elapsed || 0);
     const breath = Math.sin(t*Math.PI*2/4.2) * (pose.sleep ? 1.6 : 1);
     const shift = Math.sin(t*Math.PI*2/7.5);
-    if (statue) {statue.update(pose, t, breath, shift, gaze); applyFaces(); return;}
+    if (statue) {
+      statue.update(pose, t, breath, shift, gaze);
+      const dance = pose.dance || 0, groove = pose.groove || 0, crouch = pose.crouch || 0;
+      // Como um boneco de ação: inclina, gira e balança inteiro, com movimentos curtos e firmes.
+      figure.rotation.z += pose.sway*.35 + dance*groove*.1 + pose.wave*pose.waveSwing*.07 + shift*.012;
+      figure.rotation.x += pose.nod*.35 + pose.lean*.5 + crouch*.06;
+      figure.rotation.y += gaze.x*.25 + pose.look*.4 + dance*groove*.12;
+      figure.position.y -= crouch*.05;
+      applyFaces();
+      return;
+    }
 
     for (const bone of controlled) bone.quaternion.copy(basePose.get(bone));
     if (mixer && animated) {
