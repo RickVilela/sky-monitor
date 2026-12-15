@@ -1,0 +1,157 @@
+SKY MONITOR E SKY STUDIO 4.0
+
+O jeito mais fácil: rode instalar.bat e abra o Sky Studio. A aba
+Primeiros passos mostra um checklist que se marca sozinho.
+O painel se adapta a qualquer tela: em pé (celular) ou deitada (tablet, TV).
+
+No Windows
+
+1. Dê dois cliques em instalar.bat (precisa do Python 3.11+). Ele instala tudo,
+   liga o início automático com o Windows, cria o atalho Sky Studio e libera o
+   celular no firewall (aceite o pedido de permissão do Windows).
+   Depois disso não é preciso abrir nada: o servidor sobe sozinho ao entrar no
+   Windows. Para desligar o início automático: iniciar-com-windows.ps1 -Remover.
+   O registro do servidor fica em sky-server.log.
+2. Deixe o LibreHardwareMonitor e seu servidor web ativos na porta 8085
+   (opcional, para temperaturas). Outro endereço: variável SKY_LHM_URL.
+
+PC desligado → tela apagada
+
+- Quando o PC para de responder por 15 segundos, o painel fica todo preto.
+- Com o Fully PLUS configurado (passo 5 da seção do Fully, abaixo), a tela apaga de verdade e
+  volta sozinha quando o PC liga.
+- Muitas placas-mãe mantêm o USB ligado com o PC desligado. Se quiser cortar a
+  energia de vez, desative na BIOS a opção "USB power in S5"/"ErP" (o nome
+  varia). Nesse caso o celular passa a carregar só com o PC ligado.
+
+No celular: Fully Kiosk Browser
+
+O painel funciona com o Fully Kiosk Browser grátis. A licença PLUS (paga uma
+vez só) dá a melhor experiência: é ela que deixa a tela do celular apagar de
+verdade quando o PC desliga. Sem a PLUS, a tela fica toda preta.
+O Sky Studio tem este mesmo passo a passo, com itens para marcar, na aba
+Primeiros passos.
+
+Abra o menu do Fully deslizando da borda esquerda e toque em Settings.
+Se não achar algum nome, use a lupa (busca) no topo do menu Settings.
+
+1. Endereço do painel
+   - Web Content Settings → Start URL: cole o endereço mostrado no Studio
+     (ex.: http://192.168.0.10:8765/). Celular e PC no mesmo Wi-Fi.
+
+2. Painel em tela cheia
+   - Toolbars & Appearance → Hide Status Bar: ligado
+   - Toolbars & Appearance → Hide Navigation Bar: ligado
+   - Toolbars & Appearance → Show Action Bar: desligado
+   - Device Management → Screen Orientation: Portrait (em pé) ou Auto.
+     O painel se adapta sozinho à tela deitada.
+
+3. Vídeos e animações
+   - Web Content Settings → Autoplay Videos: ligado
+   - Advanced Web Settings → Enable Hardware Acceleration: ligado
+
+4. Sempre ligado e sempre conectado
+   - Device Management → Keep Screen On: ligado
+   - Device Management → Launch on Boot: ligado
+   - Web Auto Reload → Auto Reload on Network Reconnect: ligado
+   - Web Auto Reload → Auto Reload on Page Error: ligado
+   - No Android: Configurações → Bateria → Fully Kiosk → "Sem restrições"
+
+5. Tela apaga com o PC desligado (PLUS)
+   - Advanced Web Settings → Enable JavaScript Interface: ligado (PLUS)
+   - Device Management → Device Admin: ligado (PLUS)
+   - Screensaver e Motion Detection: desligados
+
+No iPhone ou iPad
+
+Não existe Fully Kiosk para iPhone: o painel abre pelo Safari, como um app.
+Este mesmo passo a passo está no Sky Studio (Primeiros passos → iPhone / iPad).
+
+1. iPhone/iPad no mesmo Wi-Fi do PC. Abra o Safari e digite o endereço do Studio.
+2. Compartilhar → Adicionar à Tela de Início → Adicionar. Abra pelo ícone novo:
+   ele abre em tela cheia.
+3. Ajustes → Tela e Brilho → Bloqueio Automático: Nunca.
+4. Ajustes → Bateria → Modo de Pouca Energia: desligado.
+5. Ajustes → Acessibilidade → Acesso Guiado: ligado. Com o painel aberto, toque
+   3 vezes no botão lateral (ou de Início) → Iniciar. Assim ninguém sai do painel.
+6. Foco → Não Perturbe: ligado, para notificações não cobrirem o painel.
+
+Limitações no iPhone: a página não consegue desligar a tela. Quando o PC
+desliga, o painel fica todo preto (nos modelos com tela OLED parece apagada).
+Depois de reiniciar o aparelho, toque uma vez no ícone para reabrir o painel.
+
+Dica: se uma janela do celular abrir sozinha no PC quando o USB reconecta,
+vá em Configurações do Windows → Dispositivos → Reprodução Automática e
+escolha "Não executar nenhuma ação" para o celular.
+
+No Studio
+
+- Edite na prévia. Arraste os elementos e use a alça no canto inferior para
+  redimensionar. As setas movem o elemento em foco, e Shift com setas altera o
+  tamanho. Também é possível informar as coordenadas em Propriedades.
+- Use Aplicar ao celular para gravar a configuração no PC. A seção Dispositivo
+  mostra quais telas na rede confirmaram o recebimento da configuração.
+- A biblioteca tem imagens e vídeos incluídos e os arquivos já existentes em
+  media. É possível importar MP4, WebM, GIF, PNG, JPG e WebP, até 100 MB.
+  Clique na miniatura para testar o arquivo na prévia. Use como fundo ou
+  abertura para mantê-lo no rascunho. MoeWalls abre no navegador.
+- A abertura Sky · Retrato M51 é uma versão em 1080 × 2400 do vídeo anterior.
+  O modo Vídeo inteiro toca os 5,8 segundos e dissolve para o painel. A duração
+  numérica vale para imagens, abertura padrão e vídeos em Duração definida.
+- O áudio usa a saída padrão do Windows. Ative o visualizador e reproduza som
+  no PC. Cada tela recebe os dados do espectro, e os vídeos do painel são mudos.
+- Perfis ficam em profiles.json neste PC. Para copiar temas da versão antiga,
+  use Importar temas antigos no mesmo navegador e endereço local em que os
+  temas foram guardados. O perfil aplicado fica em settings.json e os uploads
+  ficam em media, com nomes de exibição catalogados em media-library.json.
+
+
+
+Assistente, skins e foco
+
+- Abra Assistente no Sky Studio para iniciar, pausar ou encerrar um Pomodoro.
+  Depois do foco, o temporizador inicia a pausa. Comandos de texto como
+  “começa 25 minutos de foco”, “o que ficou pronto?” e “quais foram os picos
+  de temperatura?” funcionam localmente. O botão Ditado aparece se o
+  navegador oferecer reconhecimento de voz. Voz lê as respostas em voz alta.
+- Em Skin do assistente, escolha um dos seis personagens 3D: Luma, Atlas,
+  Vanta, Nox, Flux e Batman · Armadura. Arraste o avatar no Studio para
+  girá-lo e dê dois cliques para alternar entre rosto e corpo inteiro.
+- Ative o gráfico e ajuste os limites de CPU e GPU nas preferências. Os picos
+  correspondem à sessão atual do servidor. O modo noturno escurece a imagem
+  no intervalo definido no PC.
+- Para perfis automáticos, guarde os perfis em Perfis, escolha-os no Assistente
+  e ative a alternância. Informe os executáveis dos jogos separados por
+  vírgula. A ordem é jogo em primeiro plano, áudio tocando e PC ocioso.
+  Fora dessas condições, entra o perfil padrão. Dispositivo exibe o perfil
+  efetivo e a prévia correspondente.
+- Para conversa livre, instale o Ollama no PC, baixe um modelo que caiba na
+  memória disponível e informe seu nome nas preferências do Assistente.
+  O serviço local responde em http://127.0.0.1:11434.
+  https://docs.ollama.com/api/chat
+
+Personagem
+
+- Na aba Personagem do Studio, escolha a personalidade (Animado, Fofo,
+  Sarcástico ou Calmo) e ligue só os módulos que quiser:
+  Reações ao PC (jogos, calor, CPU, dorme quando você sai), Rotina (bom dia,
+  pausa depois de 2h), Música, Lembretes, Clima, Avisos de sites e Pomodoro.
+- Lembretes podem ser "a cada X minutos" ou "todo dia às HH:MM".
+- Jogos da Steam, Epic, Riot, GOG, EA, Ubisoft, Xbox e Battle.net são
+  reconhecidos sozinhos. Outros: informe o executável na mesma aba.
+- O clima usa o serviço gratuito Open-Meteo, apenas com o nome da cidade.
+- As falas ficam em assets/companion-brain.js, fáceis de editar ou traduzir.
+
+Avisos de sites (WhatsApp, Gmail, Discord, Telegram, Claude e ChatGPT)
+
+- No Sky Studio, abra a aba Extensão e siga os 3 passos. A extensão já vem
+  conectada a este PC: não é preciso colar nenhuma chave. A aba mostra se ela
+  está conectada e quais sites estão abertos.
+- Para Claude Code e Codex no PC, execute
+  .venv\Scripts\python.exe integrations\install_hooks.py
+  O instalador adiciona os hooks locais e copia os arquivos de configuração
+  anteriores antes de atualizar. No Codex, revise e aprove os hooks na
+  interface de confiança. Abra uma nova sessão para carregar a configuração.
+  https://code.claude.com/docs/en/hooks
+  https://learn.chatgpt.com/docs/hooks
+

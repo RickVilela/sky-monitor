@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Sky Monitor · Avisos",
+  "version": "1.2.1",
+  "description": "Mostra no Sky Monitor as mensagens não lidas (WhatsApp, Gmail, Discord, Telegram) e quando o Claude ou o ChatGPT terminam.",
+  "permissions": [
+    "storage",
+    "notifications",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "Sky Monitor",
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://web.whatsapp.com/*",
+        "https://mail.google.com/*",
+        "https://discord.com/*",
+        "https://web.telegram.org/*"
+      ],
+      "js": [
+        "watch.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

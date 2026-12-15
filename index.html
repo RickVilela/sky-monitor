@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060910">
+  <meta name="sky-display-build" content="__SKY_DISPLAY_BUILD__">
+  <title>Sky Monitor 4.0</title>
+  <link rel="icon" href="/assets/brand/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/brand/icone-192.png">
+  <!-- iPhone/iPad: "Adicionar à Tela de Início" abre o painel em tela cheia, como um app. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Sky Monitor">
+  <link rel="manifest" href="/assets/brand/manifest.json">
+  <link rel="stylesheet" href="/assets/fonts.css?v=__SKY_DISPLAY_BUILD__">
+  <link rel="stylesheet" href="/assets/display.css?v=__SKY_DISPLAY_BUILD__">
+  <link rel="stylesheet" href="/assets/assistant-display.css?v=__SKY_DISPLAY_BUILD__">
+  <script defer src="/assets/scene.js?v=__SKY_DISPLAY_BUILD__"></script>
+  <script type="module" src="/assets/assistant-avatar.js?v=__SKY_DISPLAY_BUILD__"></script>
+  <script defer src="/assets/app-icons.js?v=__SKY_DISPLAY_BUILD__"></script>
+  <script defer src="/assets/companion-brain.js?v=__SKY_DISPLAY_BUILD__"></script>
+  <script defer src="/assets/assistant-display.js?v=__SKY_DISPLAY_BUILD__"></script>
+  <script defer src="/assets/display.js?v=__SKY_DISPLAY_BUILD__"></script>
+</head>
+<body>
+  <div id="wallpaper" aria-hidden="true">
+    <img id="wall-still" alt="" hidden>
+    <video id="wall-video" autoplay muted loop playsinline preload="auto" hidden></video>
+  </div>
+  <main id="stage" aria-label="Sky Monitor">
+    <div id="scene">
+      <header class="display-header"><span class="display-logo"><i></i> SKY MONITOR</span><span id="connection"><i></i><span id="connection-label">CONECTANDO</span></span></header>
+      <section class="layer clock" id="clock" data-layer="clock" aria-label="Relógio e data">
+        <div class="clock-content"><div id="digital">--:--</div>
+          <div id="dial" hidden><div id="dial-marks"></div><i id="hour-hand" class="hand"></i><i id="minute-hand" class="hand"></i><i id="second-hand" class="hand"></i><i class="hand-pin"></i></div>
+          <div id="date"></div>
+        </div>
+      </section>
+      <div id="metrics"></div>
+      <section class="layer" id="audio" data-layer="audio" aria-label="Visualizador musical" hidden>
+        <canvas id="spectrum"></canvas><span id="audio-state" aria-live="polite"></span>
+      </section>
+      <section class="layer" id="assistant" data-layer="assistant" aria-label="Assistente" hidden>
+        <div class="robot-panel">
+          <span id="cabinet-avatar" class="robot-portrait" aria-hidden="true"><span class="robot-face"><i></i><i></i><small></small></span></span>
+          <div class="robot-readout"><strong id="robot-message">Olá, eu sou o Sky.</strong><span id="robot-detail"></span><div id="robot-apps" class="robot-apps" aria-live="polite"></div></div>
+          <strong id="robot-timer" hidden></strong>
+        </div>
+      </section>
+      <section class="layer" id="history" data-layer="history" aria-label="Histórico de temperatura" hidden>
+        <div class="temperature-panel">
+          <div class="temperature-legend"><strong>Temperatura</strong><span id="temperature-peaks"></span></div>
+          <canvas id="temperature-chart" aria-label="Histórico de temperatura da CPU e GPU"></canvas>
+        </div>
+      </section>
+      <aside id="temperature-alert" role="status" hidden></aside>
+    </div>
+  </main>
+  <div id="night-screen" aria-hidden="true"></div>
+  <div id="boot" hidden aria-hidden="true">
+    <div id="boot-brand"><span class="boot-icon"></span><strong>SKY MONITOR</strong></div>
+    <img id="boot-still" alt="" hidden>
+    <video id="boot-video" autoplay muted playsinline preload="auto" hidden></video>
+  </div>
+</body>
+</html>
+

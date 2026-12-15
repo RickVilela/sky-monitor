@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Sky Monitor</title><style>
+:root{color-scheme:dark;font:13px system-ui}body{background:#141b2a;color:#ecf5ff;width:250px;margin:0;padding:14px}
+h1{font-size:16px;margin:0 0 12px}p{color:#adbed7;line-height:1.5;margin:8px 0}
+#state{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+#state i{width:10px;height:10px;border-radius:50%;background:#8a96aa}#state[data-ok=true] i{background:#7ef0b4}#state[data-ok=false] i{background:#ffb27a}
+label{display:flex;gap:6px;align-items:center;margin-top:12px;color:#d5e2f3}
+</style><script defer src="popup.js"></script></head><body><h1>Sky Monitor · Avisos</h1>
+<div id="state"><i></i><span>Verificando…</span></div><p id="hint"></p>
+<label><input type="checkbox" id="desktop"> Também avisar no Windows quando o Claude ou o ChatGPT terminar</label>
+</body></html>

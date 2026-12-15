@@ -1,0 +1,20 @@
+# Ambiente Python e caches
+.venv/
+__pycache__/
+*.pyc
+
+# Dados pessoais de cada instalação (nunca publicar)
+settings.json
+assistant.json
+profiles.json
+media-library.json
+camera.json
+media/
+desktop-profile/
+camera-tls/
+integrations/browser/sky-config.json
+
+# Registros
+*.log
+*.log.old
+*.tmp

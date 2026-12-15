@@ -1,0 +1,98 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060910;color:#f5f8ff}
+body{font-family:Manrope,system-ui,sans-serif;--accent:#00c8ff;--unit:1px;--dim:.25}
+#wallpaper,#boot{position:fixed;inset:0;overflow:hidden}
+#wallpaper:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--dim));pointer-events:none}
+#wallpaper>*,#boot img,#boot video{position:absolute;inset:0;width:100%;height:100%;object-position:center;object-fit:var(--fit,cover)}
+#wallpaper{background:#060910}
+body[data-mode=monitor] #wallpaper{visibility:hidden}
+#stage{position:absolute;top:50%;left:50%;width:min(100vw,45vh);height:min(100vh,222.223vw);transform:translate(-50%,-50%);isolation:isolate}
+#scene{position:absolute;inset:0;transform:translate(var(--shift-x,0px),var(--shift-y,0px)) scale(var(--global-scale,1));transform-origin:center;transition:transform .45s}
+body.is-editing #scene{transition:none}
+.display-header{position:absolute;top:3.7%;left:7%;right:7%;display:flex;align-items:center;justify-content:space-between;font-size:calc(9 * var(--unit));font-weight:800;letter-spacing:.13em;text-shadow:0 1px 5px #000;white-space:nowrap}
+.display-logo,#connection{display:flex;align-items:center;gap:calc(6 * var(--unit))}
+.display-logo i{width:calc(8 * var(--unit));height:calc(8 * var(--unit));display:inline-block;background:var(--accent);transform:rotate(-45deg);border-radius:25% 65% 25% 65%;box-shadow:0 0 10px var(--accent)}
+#connection i{width:calc(5 * var(--unit));height:calc(5 * var(--unit));background:#f9aa7b;border-radius:50%}
+#connection[data-online=true] i{background:#70e4b0;box-shadow:0 0 9px #70e4b0}
+body[data-mode=decor] .layer:not(#audio),body[data-mode=decor] .display-header{visibility:hidden}
+.layer{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);min-width:0;font-size:var(--u,var(--unit));isolation:isolate}
+.is-editing .layer{touch-action:none;cursor:grab;outline:1px dashed #7ce6ffaa;outline-offset:1px;user-select:none}
+.is-editing .layer.selected{outline:2px solid #8fe8ff;z-index:2}
+.is-editing .layer:active{cursor:grabbing}
+.is-editing .layer[data-inactive=true]{visibility:visible;opacity:.48}
+.is-editing .layer{visibility:visible!important}
+.resize{display:none;position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;padding:0;border:2px solid #162338;background:#b9f5ff;border-radius:3px;z-index:5;cursor:nwse-resize;touch-action:none}
+.is-editing .selected>.resize{display:block}
+.clock{color:var(--clock-color);border:1px solid transparent}
+.clock-content{height:100%;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;text-align:center;font-family:var(--clock-font,Manrope,sans-serif)}
+#digital{font-size:var(--digital-size,4em);font-weight:800;line-height:1;letter-spacing:-.052em;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 3px 16px #000,0 1px 4px #000}
+#date{margin-top:.62em;color:inherit;line-height:1.15;font-size:var(--date-size,1em);letter-spacing:.02em;text-shadow:0 1px 6px #000;white-space:nowrap}
+.clock[data-style=card]{background:rgba(7,10,17,var(--clock-opacity));border-color:#ffffff35;border-radius:1em}
+.clock[data-style=outline] #digital{-webkit-text-stroke:1px #080c16;text-shadow:2px 2px #080c16}
+.clock[data-style=outline] #dial{outline:1px solid currentColor;outline-offset:3px;background:#05090e25}
+.clock[data-style=shadow] #dial{box-shadow:0 3px 15px #000a}
+.clock[data-style=neon] #digital,.clock[data-style=neon] #dial{text-shadow:0 0 8px var(--accent),0 0 24px var(--accent),0 2px 4px #000}
+.clock[data-style=neon] #dial{box-shadow:0 0 .75em var(--accent),inset 0 0 .45em var(--accent)}
+#dial{position:relative;flex:none;width:var(--dial-size,100px);height:var(--dial-size,100px);border-radius:50%;border:1px solid currentColor;background:#05090e66;font-size:var(--dial-label,10px)}
+#dial-marks{position:absolute;inset:0}
+.dial-mark{position:absolute;display:grid;place-items:center;width:1.9em;height:1.9em;transform:translate(-50%,-50%);font-weight:600;line-height:1}
+.dial-mark i{width:1px;height:.51em;background:currentColor;display:block}
+.dial-mark.major i{width:2px;height:.72em}
+.hand{position:absolute;bottom:50%;left:50%;width:2px;background:currentColor;border-radius:3px;transform:translateX(-50%) rotate(var(--angle,0deg));transform-origin:center bottom}
+#hour-hand{height:25%;width:3px}
+#minute-hand{height:36%}
+#second-hand{height:42%;width:1px;background:var(--accent)}
+.hand-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:.5em;height:.5em;background:currentColor;border-radius:50%}
+.metric-card{height:100%;width:100%;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:.31em;padding:.56em .83em;color:#fff;border:1px solid rgba(155,192,228,.36);border-radius:.93em;background:rgba(10,16,30,var(--card-opacity,.75));text-shadow:0 1px 3px #0007}
+[data-style=glass] .metric-card{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+[data-style=minimal] .metric-card{border-color:transparent;border-radius:.5em}
+[data-style=tech] .metric-card{border-radius:.38em;border-left:2px solid var(--indicator)}
+[data-style=solid] .metric-card{background:rgba(10,16,30,var(--card-opacity,.95));border-color:var(--indicator)}
+.metric-head,.metric-numbers,.metric-stat{display:flex;justify-content:space-between;align-items:center;gap:.5em;min-width:0}
+.metric-head{min-height:.9em}
+.metric-label{color:var(--indicator);font-weight:800;font-size:.69em;letter-spacing:.11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-name{font-size:.63em;color:#dbe5f3cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.metric-numbers{flex:1;max-height:3.6em}
+.metric-stat{justify-content:start;max-height:100%}
+.metric-stat b{font-size:1.15em;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.metric-stat small{font-size:.58em;color:#d5deee;line-height:1.15}
+.secondary{color:var(--secondary);justify-content:end}
+.meter{display:none;border-radius:50%;position:relative;width:2.7em;height:2.7em;flex:none;align-items:center;justify-content:center;margin-right:.08em;background:conic-gradient(var(--indicator) var(--progress,0%),#a5b4cf32 0)}
+.meter:before{content:"";position:absolute;inset:.14em;background:#0d1523;border-radius:50%}
+.meter b{z-index:1;font-size:.82em}
+[data-presentation=ring] .meter{display:flex}
+[data-presentation=ring] .reading{display:none}
+.meter-bar{width:100%;height:.27em;flex:none;overflow:hidden;border-radius:10em;background:#a5b4cf40;display:none}
+.meter-bar i{height:100%;width:var(--progress,0%);display:block;background:var(--indicator);border-radius:10em;transition:width .4s}
+[data-presentation=bar] .meter-bar{display:block}
+.paired .metric-stat small{white-space:nowrap}
+.paired[data-compact=true] .metric-numbers{max-height:3.55em}
+.paired[data-compact=true] .metric-stat{flex:1;display:grid;grid-template-rows:2.5em auto;gap:.22em;justify-content:stretch;justify-items:center}
+.paired[data-compact=true] .meter{width:2.42em;height:2.42em;margin-right:0}
+.simple .model-name{display:none}
+.simple .metric-stat small{display:none}
+.simple .metric-numbers{flex:none}
+.simple .metric-stat b{font-size:.96em}
+.simple[data-presentation=ring] .metric-card{justify-content:start}
+.simple[data-presentation=ring] .meter{width:1.9em;height:1.9em}
+.simple[data-presentation=ring] .meter b{font-size:.55em}
+#spectrum{width:100%;height:100%;display:block;opacity:var(--audio-opacity,1)}
+#audio-state{position:absolute;bottom:.12em;left:0;right:0;text-align:center;color:#f5f9ff;font-size:.66em;text-shadow:0 1px 5px #000;pointer-events:none}
+#boot{z-index:9;background:#05070c;opacity:0;pointer-events:none;transition:opacity .65s ease;display:grid;place-items:center;--fit:contain}
+#boot.open{opacity:1}
+#boot-brand{display:grid;place-items:center;gap:1rem;letter-spacing:.24em;color:#e8f5ff;font-size:clamp(16px,5vw,28px)}
+.boot-icon{width:2.2em;height:2.2em;background:linear-gradient(135deg,#b9f9ff,var(--accent));transform:rotate(-45deg);border-radius:21% 66% 21% 66%;box-shadow:0 0 36px var(--accent)}
+#boot[data-effect=rise].open #boot-brand{animation:boot-rise .6s ease both}
+#boot[data-effect=none]{transition:none}
+@keyframes boot-rise{from{translate:0 8px;opacity:.1}to{translate:0 0;opacity:1}}
+@media(prefers-reduced-motion:reduce){#scene,.meter-bar i{transition:none}#boot{transition-duration:.2s}#boot-brand{animation:none!important}}
+
+
+/* PC desligado: tela toda preta (no AMOLED os pixels ficam apagados). */
+html.pc-off body > * { visibility: hidden !important; }
+html.pc-off, html.pc-off body { background: #000 !important; cursor: none; }
+
+/* Tela deitada: o painel ocupa a tela toda (até 21:9). */
+html.landscape #stage{width:min(100vw,233vh);height:100vh}

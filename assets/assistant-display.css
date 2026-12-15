@@ -1,0 +1,87 @@
+.robot-panel,.temperature-panel{box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;padding:.52em .72em;border-radius:.85em;border:1px solid #9cc9eb57;background:#0a1224c9;overflow:hidden}
+.robot-panel{display:flex;align-items:center;gap:.66em;--robot-color:#91e9ff}
+#assistant[data-mood=ready] .robot-panel{--robot-color:#91f1b1}
+#assistant[data-mood=attention] .robot-panel{--robot-color:#ffb77c}
+#assistant[data-mood=focus] .robot-panel{--robot-color:#b9a8ff}
+.robot-face{position:relative;display:flex;justify-content:center;align-items:center;gap:.27em;width:2.6em;height:1.9em;flex:none;border:1px solid var(--robot-color);border-radius:.66em;background:linear-gradient(160deg,#254363,#0c1527);box-shadow:inset 0 0 .6em #8fdfff40,0 0 .5em #62d8f344}
+.robot-face:before{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:.29em;background:var(--robot-color)}
+.robot-face i{width:.25em;height:.43em;border-radius:.2em;background:var(--robot-color);box-shadow:0 0 .5em var(--robot-color);animation:robot-blink 6s infinite}
+.robot-face small{position:absolute;width:.49em;height:.19em;left:50%;top:68%;transform:translateX(-50%);border-bottom:1px solid var(--robot-color);border-radius:50%}
+#assistant[data-mood=attention] .robot-face small{width:.16em;height:.16em;border:1px solid var(--robot-color)}
+@keyframes robot-blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.16)}}
+.robot-readout{display:grid;min-width:0;flex:1;gap:.24em}
+.robot-readout strong,.robot-readout span,.temperature-legend span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.robot-readout strong{color:#f2f9ff;font-size:.85em}
+.robot-readout span{color:#adc0da;font-size:.67em;line-height:1.1}
+#robot-timer{font:500 1.08em "IBM Plex Mono",monospace;color:var(--robot-color);white-space:nowrap}
+.temperature-panel{display:flex;flex-direction:column;gap:.15em;padding:.43em .66em}
+.temperature-legend{display:flex;align-items:center;justify-content:space-between;gap:.45em;color:#d6e8ff;font-size:.65em;white-space:nowrap}
+.temperature-legend span{color:#9ab1cd}
+#temperature-chart{display:block;width:100%;height:1px;flex:1;min-height:0}
+#temperature-alert{position:absolute;top:6%;left:7%;right:7%;text-align:center;font-size:calc(8 * var(--unit));padding:.14em .25em;font-weight:800;letter-spacing:.09em;background:#4f2026e6;color:#ffdddd;border:1px solid #e68185;border-radius:.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#night-screen{position:fixed;inset:0;z-index:11;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
+@media(prefers-reduced-motion:reduce){.robot-face i{animation:none}#night-screen{transition:none}}
+
+
+.robot-face[data-skin^=avatar-] i,.robot-face[data-skin^=avatar-] small{display:none}
+.robot-portrait .robot-face[data-skin^=avatar-]{width:100%;height:100%}
+
+
+.robot-portrait{display:grid;position:relative;place-items:center;height:100%;width:34%;min-width:2.6em;max-width:8.5em;flex:none}
+.avatar-canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+[data-render="3d"]>.robot-face{display:none}
+[data-render="2d"]>.avatar-canvas{visibility:hidden}
+.robot-portrait[data-render="3d"]{border-radius:.66em;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#24445d,#101c30 77%)}
+#assistant[data-reaction=wave] .robot-portrait:not([data-render="3d"]) .robot-face{animation:portrait-greet 1.12s ease-in-out 2}
+#assistant[data-reaction=celebrate] .robot-portrait:not([data-render="3d"]) .robot-face{animation:portrait-cheer 1.08s ease-out}
+@keyframes portrait-greet{0%,100%{transform:rotate(0)}28%{transform:rotate(-6deg)}72%{transform:rotate(5deg)}}
+@keyframes portrait-nod{0%,100%{transform:translateY(0)}40%{transform:translateY(.17em) rotate(3deg)}}
+@keyframes portrait-cheer{0%,45%,100%{transform:translateY(0)}25%,65%{transform:translateY(-.19em)}}
+@media(prefers-reduced-motion:reduce){#assistant[data-reaction] .robot-portrait:not([data-render="3d"]) .robot-face{animation:none}}
+
+
+#assistant[data-mood=greeting]{--robot-color:#86f2c1}
+[data-headphones=true] .robot-portrait:not([data-render="3d"])::after,
+#studio-avatar[data-headphones=true]:not([data-render="3d"])::after{content:"";position:absolute;left:8%;right:8%;top:6%;height:65%;border:.2em solid #78dcfa;border-bottom:0;border-radius:50% 50% 0 0;pointer-events:none;box-shadow:0 -.12em .3em #5be6ff70}
+
+
+[data-headphones=true] .robot-portrait:not([data-render="3d"])::before,
+#studio-avatar[data-headphones=true]:not([data-render="3d"])::before{content:"";position:absolute;z-index:1;left:8%;right:8%;height:26%;top:52%;background:linear-gradient(#142a40,#142a40) left center/12% 100% no-repeat,linear-gradient(#142a40,#142a40) right center/12% 100% no-repeat;pointer-events:none}
+
+
+/* Ações espontâneas no modo 2D (sem WebGL). */
+#assistant[data-reaction=spin] .robot-portrait:not([data-render="3d"]) .robot-face{animation:portrait-spin 1.9s ease-in-out}
+#assistant[data-reaction=jump] .robot-portrait:not([data-render="3d"]) .robot-face{animation:portrait-cheer .62s ease-out 3}
+#assistant[data-reaction=dance] .robot-portrait:not([data-render="3d"]) .robot-face{animation:portrait-greet .55s ease-in-out 8}
+#assistant[data-reaction=nod] .robot-portrait:not([data-render="3d"]) .robot-face{animation:portrait-nod .7s ease-in-out 3}
+#assistant[data-reaction=lookaround] .robot-portrait:not([data-render="3d"]) .robot-face{animation:portrait-look 3.6s ease-in-out}
+#assistant[data-reaction=stretch] .robot-portrait:not([data-render="3d"]) .robot-face{animation:portrait-stretch 3.4s ease-in-out}
+@keyframes portrait-spin{to{transform:rotateY(360deg)}}
+@keyframes portrait-look{0%,100%{transform:translateX(0)}25%{transform:translateX(-.15em) rotate(-4deg)}70%{transform:translateX(.15em) rotate(4deg)}}
+@keyframes portrait-stretch{0%,100%{transform:scale(1)}40%,60%{transform:scale(.94,1.1)}}
+@media(prefers-reduced-motion:reduce){#assistant[data-reaction] .robot-portrait .robot-face{animation:none!important}}
+
+/* Notificações de apps no cartão do personagem: ícone de app com bolinha de contador. */
+#assistant .robot-apps{display:flex;flex-wrap:wrap;gap:.55em;padding-top:.5em;font-size:calc(var(--chip,2.25em)/2.25)}
+#assistant .robot-apps[hidden]{display:none}
+#assistant .app-chip{position:relative;display:block;flex:none;width:2.25em;height:2.25em;overflow:visible}
+#assistant .app-icon{display:grid;place-items:center;width:100%;height:100%;border-radius:30%;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--app) 88%,#fff),var(--app) 55%,color-mix(in srgb,var(--app) 80%,#000));
+  box-shadow:0 .2em .7em color-mix(in srgb,var(--app) 50%,transparent),inset 0 .06em 0 #ffffff40}
+#assistant .app-icon svg{width:66%;height:66%;filter:drop-shadow(0 .04em .06em #0004)}
+#assistant .app-chip b{position:absolute;top:-.42em;right:-.5em;display:flex;align-items:center;justify-content:center;
+  min-width:1.45em;height:1.45em;padding:0 .32em;box-sizing:border-box;
+  border-radius:1em;background:#ff3b4e;color:#fff;font-size:.62em;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;
+  border:.14em solid #0b1424;white-space:nowrap;box-shadow:0 .1em .3em #0006}
+/* Respondendo: anel girando em volta do ícone, sem bolinha. */
+#assistant .app-chip[data-status=working] b{display:none}
+#assistant .app-chip[data-status=working]::after{content:"";position:absolute;inset:-.34em;border-radius:50%;box-sizing:border-box;
+  border:.13em solid transparent;border-top-color:#fff;border-right-color:color-mix(in srgb,var(--app) 70%,#fff);animation:app-spin 1s linear infinite}
+#assistant .app-chip[data-status=ready] b{background:#22b573}
+#assistant .app-chip[data-status=attention] b{background:#ff9f1a}
+#assistant .app-chip-new{animation:app-pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes app-pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes app-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#assistant .app-chip,#assistant .app-chip::after{animation:none!important}}
+/* Tela deitada: título do personagem pode ocupar duas linhas em vez de cortar. */
+html.landscape #assistant .robot-readout strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.08;font-size:.72em}

@@ -1,0 +1,15 @@
+Fundos incluídos gratuitamente no Sky Studio
+
+Aurora Boreal (aurora.webp) e Aurora viva (aurora-viva.mp4)
+O ImageGen integrado gerou a imagem base. A versão animada varia a luz e a saturação em um ciclo contínuo.
+Prompt
+Photorealistic vertical smartphone wallpaper for a dark hardware monitoring display, 2:3 portrait. Night at an alpine lake in Iceland, deep indigo and black color palette with icy cyan and teal aurora borealis drifting above distant jagged mountains, mist and reflections on exceptionally calm dark water, natural fine-grained night landscape photography, a handful of crisp stars, restrained rich color, dark quiet area in the middle for overlaying telemetry. Clean composition with interesting details continuing to the edges, no text, no marks, no borders, no logos.
+
+Noite Neon (neon.webp) e Pulso Neon (pulso-neon.mp4)
+O ImageGen integrado gerou a imagem base. A versão animada varia a intensidade dos reflexos e a cor.
+Prompt
+Portrait 2:3 photoreal cinematic smartphone wallpaper for a dark PC monitor overlay. A futuristic magenta and violet neon-lit Tokyo side street at night after rain, wet textured asphalt softly reflecting the signage. A subdued dark sports car silhouette in the lowest third, very deep almost-black upper half, subtle haze and balanced pink/purple/tiny blue neon practical lights, sharply defined architectural shapes. No legible lettering, no brand, no watermark, edge to edge.
+
+Abertura Sky · Retrato M51 (sky-abertura-retrato-m51.mp4)
+A versão em retrato recompõe os quadros do vídeo que já acompanhava o projeto em um quadro de 1080 × 2400. O vídeo horizontal original permanece em media.
+

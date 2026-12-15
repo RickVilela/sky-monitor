@@ -1,0 +1,7 @@
+Flask>=3.0,<4
+flask-sock>=0.7,<1
+psutil>=5.9,<8
+WMI==1.5.1
+pywin32>=306
+numpy>=2.2,<3; sys_platform == "win32"
+PyAudioWPatch>=0.2.12.9,<0.3; sys_platform == "win32"

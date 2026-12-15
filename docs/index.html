@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Monitor — painel para o gabinete do seu PC</title>
+<meta name="description" content="Transforme um celular velho num painel para o gabinete do PC: relógio, temperaturas, música e um personagem 3D que reage ao que você faz. Gratuito e open source.">
+<meta property="og:title" content="Sky Monitor">
+<meta property="og:description" content="Um celular velho vira o painel do seu PC. Gratuito e open source.">
+<meta property="og:image" content="img/painel-paisagem.webp">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="logo/sky-monitor-icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script>
+  /* ===== Configure aqui as formas de apoio. Deixe vazio o que não usar. ===== */
+  window.SKY_DONATE = {
+    pixKey: '',          // sua chave Pix (e-mail, celular, CPF ou chave aleatória)
+    pixName: '',         // nome do recebedor, como aparece no banco (até 25 letras)
+    pixCity: '',         // cidade do recebedor (até 15 letras)
+    sponsors: '',        // usuário do GitHub Sponsors, ex.: 'RickVilela' (ative em github.com/sponsors)
+    kofi: '',            // usuário do Ko-fi, ex.: 'skymonitor'
+  };
+  window.SKY_REPO = 'RickVilela/sky-monitor';
+  window.SKY_SUPPORT = 'henrique.vilela.f159@gmail.com';
+</script>
+<style>
+  :root{
+    --bg:#070b14; --bg2:#0d1424; --card:#111a2d; --line:#24314a; --text:#eaf2ff; --muted:#9aabc6;
+    --accent:#2fd4ff; --accent2:#7ee4ae; --warm:#ffd38a; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{max-width:100%;height:auto;display:block}
+  .wrap{width:min(1120px,100% - 32px);margin:0 auto}
+  h1,h2,h3{font-family:'Space Grotesk',Manrope,sans-serif;line-height:1.1;margin:0}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:12px;font-weight:800;text-decoration:none;border:1px solid var(--line);background:#16213a;transition:transform .15s,background .15s}
+  .btn:hover{transform:translateY(-2px);background:#1d2b4a}
+  .btn.primary{background:linear-gradient(120deg,#9df0ff,#2fd4ff);color:#04131c;border-color:transparent;box-shadow:0 10px 30px #2fd4ff33}
+  .btn svg{width:20px;height:20px}
+  nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(12px);background:#070b14cc;border-bottom:1px solid #ffffff0d}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font:700 19px 'Space Grotesk',sans-serif;letter-spacing:-.01em;text-decoration:none}
+  .logo img{border-radius:8px}
+  .navlinks{display:flex;gap:22px;font-weight:600;color:var(--muted)}
+  .navlinks a{text-decoration:none}.navlinks a:hover{color:var(--text)}
+  @media(max-width:720px){.navlinks a:not(.cta){display:none}}
+
+  .hero{position:relative;overflow:hidden;padding:72px 0 40px}
+  .hero::before{content:"";position:absolute;inset:-30% -10% auto;height:620px;background:radial-gradient(ellipse at 30% 40%,#13b8a455,transparent 60%),radial-gradient(ellipse at 75% 20%,#2fd4ff33,transparent 55%);filter:blur(10px);z-index:-1}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+  .badge{display:inline-block;padding:6px 12px;border-radius:99px;background:#2fd4ff1a;border:1px solid #2fd4ff44;color:var(--accent);font-weight:700;font-size:13px;margin-bottom:18px}
+  .hero h1{font-size:clamp(38px,5.4vw,64px);letter-spacing:-.02em}
+  .hero h1 span{background:linear-gradient(90deg,#9df0ff,#7ee4ae);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:19px;color:var(--muted);margin:18px 0 28px;max-width:34ch}
+  .actions{display:flex;flex-wrap:wrap;gap:12px}
+  .meta{margin-top:18px;color:var(--muted);font-size:14px}
+  .shot{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px #000a}
+  .phone{position:absolute;right:-14px;bottom:-44px;width:24%;border-radius:26px;border:6px solid #0c1220;box-shadow:0 20px 60px #000c;overflow:hidden}
+  .hero-art{position:relative;padding-bottom:44px;margin-right:14px}
+  .hero .wrap>*,.split>*{min-width:0}
+  @media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:40px}.phone{width:28%}}
+
+  section{padding:80px 0}
+  .kicker{color:var(--accent);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+  .title{font-size:clamp(28px,3.6vw,42px);margin:10px 0 14px}
+  .sub{color:var(--muted);max-width:60ch;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .card{padding:22px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
+  .card .ico{font-size:26px;margin-bottom:10px}
+  .card h3{font-size:18px;margin-bottom:6px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+
+  .split{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center}
+  .split.rev{grid-template-columns:1.15fr 1fr}
+  .split.rev .text{order:2}
+  @media(max-width:900px){.split,.split.rev{grid-template-columns:1fr}.split.rev .text{order:0}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{padding:7px 12px;border-radius:99px;background:#16213a;border:1px solid var(--line);font-weight:600;font-size:14px}
+  .persona{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:22px}
+  .persona div{padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+  .persona b{display:block}.persona span{color:var(--muted);font-size:14px}
+  .narrow-shot{max-width:300px;margin:0 auto;border-radius:26px;border:6px solid #0c1220;overflow:hidden;box-shadow:0 30px 70px #000a}
+
+  .steps{counter-reset:s;display:grid;gap:14px;margin-top:32px}
+  .step{display:flex;gap:18px;padding:20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
+  .step::before{counter-increment:s;content:counter(s);flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(120deg,#9df0ff,#2fd4ff);color:#04131c;font-weight:800}
+  .step h3{font-size:18px;margin:6px 0 4px}.step p{margin:0;color:var(--muted)}
+  .note{margin-top:18px;padding:16px 18px;border-radius:14px;background:#2e2717;border:1px solid #9b7a45;color:var(--warm)}
+  .note b{color:#ffe3b0}
+
+  .privacy{background:var(--bg2);border-block:1px solid #ffffff0a}
+  .donate{text-align:center}
+  .donate .sub{margin:0 auto}
+  .donate-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:32px}
+  .pix{display:none;gap:22px;align-items:center;text-align:left;padding:22px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
+  .pix.on{display:flex}
+  .pix canvas,.pix img{width:168px;height:168px;border-radius:10px;background:#fff;padding:8px}
+  .pix code{display:block;max-width:240px;word-break:break-all;font-size:12px;color:var(--muted);margin:8px 0 12px}
+  @media(max-width:560px){.pix{flex-direction:column;text-align:center}}
+  .beta-bar{padding:9px 16px;text-align:center;font-size:14px;background:#2e2717;color:var(--warm);border-bottom:1px solid #9b7a45}
+  .beta-bar a{color:#ffe3b0;font-weight:800}
+  .badge.beta{background:#ffd38a1a;border-color:#ffd38a55;color:var(--warm)}
+  .support{background:var(--bg2);border-block:1px solid #ffffff0a}
+  .support-best{display:flex;gap:16px;align-items:flex-start;margin-top:28px;padding:20px;border-radius:var(--radius);background:#14302a;border:1px solid #4f9f7a}
+  .support-best .ico{font-size:28px}.support-best h3{font-size:18px;margin-bottom:6px}.support-best p{margin:0;color:#cfe9dc}
+  .support-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+  @media(max-width:760px){.support-grid{grid-template-columns:1fr}}
+  .support-card{text-decoration:none;cursor:pointer;transition:transform .15s,border-color .15s}
+  .support-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .support-mail{margin-top:22px;color:var(--muted)}.support-mail a{color:var(--accent);font-weight:700}
+  footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid #ffffff0d}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="beta-bar">🧪 <b>Versão de testes:</b> o Sky Monitor ainda está em beta e pode ter erros. Encontrou algum? <a href="#suporte">Fale com o suporte</a>.</div>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#"><img src="logo/sky-monitor-icone.svg" alt="" width="30" height="30">Sky Monitor</a>
+    <div class="navlinks">
+      <a href="#recursos">Recursos</a>
+      <a href="#personagem">Personagem</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#suporte">Suporte</a>
+      <a href="#apoiar" class="cta">Apoiar ❤</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="badge">Gratuito e open source</span> <span class="badge beta">🧪 Versão de testes (beta)</span>
+      <h1>Um celular velho vira o <span>painel do seu PC</span></h1>
+      <p class="lead">Relógio, temperaturas, música e um personagem 3D que reage ao que você faz — dentro do gabinete, sem você precisar abrir nada.</p>
+      <div class="actions">
+        <a class="btn primary" id="download" href="https://github.com/RickVilela/sky-monitor/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+          Baixar para Windows
+        </a>
+        <a class="btn" href="https://github.com/RickVilela/sky-monitor">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>
+          Ver no GitHub
+        </a>
+      </div>
+      <p class="meta">Windows 10 ou 11 · Android, iPhone ou iPad · instalação em 2 cliques</p>
+    </div>
+    <div class="hero-art">
+      <div class="shot"><img src="img/painel-paisagem.webp" alt="Painel do Sky Monitor numa tela deitada, com relógio, personagem 3D, ícones de notificação e uso da CPU" width="1280" height="720"></div>
+      <div class="phone"><img src="img/painel-retrato.webp" alt="O mesmo painel num celular em pé" width="412" height="915"></div>
+    </div>
+  </div>
+</header>
+
+<section id="recursos">
+  <div class="wrap">
+    <div class="kicker">Recursos</div>
+    <h2 class="title">Tudo que importa, num relance</h2>
+    <p class="sub">Monte do seu jeito no Sky Studio, no PC. O celular recebe na hora.</p>
+    <div class="grid">
+      <div class="card reveal"><div class="ico">🌡️</div><h3>Hardware ao vivo</h3><p>CPU, GPU, memória, SSD e temperaturas, com alerta quando esquenta.</p></div>
+      <div class="card reveal"><div class="ico">🧑‍🚀</div><h3>Personagem 3D</h3><p>Comemora jogos, dorme quando você sai, lembra de beber água.</p></div>
+      <div class="card reveal"><div class="ico">🎧</div><h3>Música</h3><p>Espectro e dancinha no ritmo do som do Windows.</p></div>
+      <div class="card reveal"><div class="ico">💬</div><h3>Avisos de apps</h3><p>WhatsApp, Gmail, Discord, Telegram, Claude e ChatGPT com contador.</p></div>
+      <div class="card reveal"><div class="ico">⛅</div><h3>Clima e lembretes</h3><p>Chuva, frio, calor e os lembretes que você criar.</p></div>
+      <div class="card reveal"><div class="ico">⚡</div><h3>Funciona sozinho</h3><p>Liga com o Windows, apaga a tela quando o PC desliga e volta quando ele liga.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="personagem">
+  <div class="wrap split">
+    <div class="text reveal">
+      <div class="kicker">Personagem</div>
+      <h2 class="title">Um companheiro, não só um painel</h2>
+      <p class="sub">Escolha a personalidade e ligue só o que faz sentido para você. Ele percebe o que acontece no PC — tudo localmente.</p>
+      <div class="persona">
+        <div><b>Animado</b><span>“Bora jogar! 🎮”</span></div>
+        <div><b>Fofo</b><span>“Descansa um pouquinho 💕”</span></div>
+        <div><b>Sarcástico</b><span>“Sua coluna manda lembranças.”</span></div>
+        <div><b>Calmo</b><span>Fala pouco. Só o essencial.</span></div>
+      </div>
+      <div class="chips"><span class="chip">🎮 Jogos da Steam, Epic, Riot…</span><span class="chip">😴 Dorme quando você sai</span><span class="chip">💧 Lembretes</span><span class="chip">🥵 PC quente</span></div>
+    </div>
+    <div class="shot reveal"><img src="img/studio-personagem.webp" alt="Aba Personagem do Sky Studio com personalidades e módulos" loading="lazy" width="1200" height="750"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split rev">
+    <div class="text reveal">
+      <div class="kicker">Avisos</div>
+      <h2 class="title">Suas mensagens no canto do olho</h2>
+      <p class="sub">Uma extensão para Chrome ou Edge manda para o painel só a <b>contagem</b> de não lidas — nenhuma mensagem é lida. Ela já vem conectada ao seu PC: sem chave para colar.</p>
+    </div>
+    <div class="narrow-shot reveal"><img src="img/painel-retrato.webp" alt="Ícones do WhatsApp, Gmail, Discord e Claude com contadores no painel" loading="lazy" width="412" height="915"></div>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="wrap">
+    <div class="kicker">Instalar</div>
+    <h2 class="title">Pronto em poucos minutos</h2>
+    <p class="sub">O Sky Studio guia cada passo com um checklist que se marca sozinho.</p>
+    <div class="split" style="margin-top:8px">
+      <div class="steps">
+        <div class="step"><div><h3>Baixe e descompacte</h3><p>Numa pasta fixa, como Documentos\Sky Monitor.</p></div></div>
+        <div class="step"><div><h3>Dois cliques em instalar.bat</h3><p>Instala tudo (até o Python, se faltar) e liga o início automático.</p></div></div>
+        <div class="step"><div><h3>Abra no celular ou tablet</h3><p><b>Android:</b> Fully Kiosk Browser com o endereço do Studio. <b>iPhone/iPad:</b> Safari → Adicionar à Tela de Início.</p></div></div>
+      </div>
+      <div class="shot reveal"><img src="img/studio-passos.webp" alt="Aba Primeiros passos do Sky Studio com checklist" loading="lazy" width="1200" height="750"></div>
+    </div>
+    <p class="note">No Android, o painel funciona com o Fully Kiosk <b>grátis</b>; a licença <b>PLUS</b> (paga uma vez só) dá a melhor experiência, porque deixa a tela apagar de verdade quando o PC desliga. No iPhone e no iPad, a tela fica toda preta quando o PC desliga.</p>
+  </div>
+</section>
+
+<section class="privacy">
+  <div class="wrap">
+    <div class="kicker">Privacidade</div>
+    <h2 class="title">Seu PC, seus dados</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">🏠</div><h3>Tudo local</h3><p>Roda no seu PC e na sua rede. Não existe servidor do projeto.</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>Nada de mensagens</h3><p>A extensão envia só números: quantas não lidas e se uma resposta terminou.</p></div>
+      <div class="card"><div class="ico">👀</div><h3>Código aberto</h3><p>Qualquer pessoa pode ler, auditar e melhorar. Licença MIT.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="suporte" class="support">
+  <div class="wrap">
+    <div class="kicker">Suporte</div>
+    <h2 class="title">Precisa de ajuda ou achou um erro?</h2>
+    <p class="sub">O Sky Monitor está em <b>versão de testes</b>: seu relato ajuda muito a deixá-lo estável.</p>
+    <div class="support-best">
+      <div class="ico">✉️</div>
+      <div><h3>Já instalou? Use o botão Suporte do Sky Studio</h3>
+      <p>No Sky Studio, abra <b>Primeiros passos → Suporte</b>. O e-mail abre pronto, com o diagnóstico e os registros de erro do seu PC: é só descrever o problema e enviar.</p></div>
+    </div>
+    <div class="support-grid">
+      <a class="card support-card" data-kind="ajuda"><div class="ico">⚙️</div><h3>Não consegui instalar</h3><p>Travou antes de abrir o Sky Studio.</p></a>
+      <a class="card support-card" data-kind="erro"><div class="ico">🐞</div><h3>Relatar um erro</h3><p>Sem o Studio à mão? Descreva o que aconteceu.</p></a>
+      <a class="card support-card" data-kind="ideia"><div class="ico">💡</div><h3>Sugerir uma ideia</h3><p>Um recurso, um personagem, uma melhoria.</p></a>
+    </div>
+    <p class="support-mail">Ou escreva direto para <a id="support-mail"></a></p>
+  </div>
+</section>
+
+<section id="apoiar" class="donate">
+  <div class="wrap">
+    <div class="kicker">Apoie</div>
+    <h2 class="title">Gostou? Ajude o projeto a crescer</h2>
+    <p class="sub">O Sky Monitor é gratuito para sempre. Uma doação de qualquer valor ajuda a manter e criar novos personagens e recursos.</p>
+    <div class="donate-grid">
+      <div class="pix" id="pix">
+        <div id="pix-qr"></div>
+        <div>
+          <h3>Pix</h3>
+          <code id="pix-key"></code>
+          <button class="btn primary" id="pix-copy" type="button">Copiar Pix copia e cola</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;justify-content:center" id="other-donate">
+        <a class="btn" id="sponsors" hidden>❤ GitHub Sponsors</a>
+        <a class="btn" id="kofi" hidden>☕ Ko-fi</a>
+        <a class="btn" href="https://github.com/RickVilela/sky-monitor">⭐ Dê uma estrela no GitHub</a>
+        <a class="btn" href="#suporte">💬 Fale com o suporte</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Sky Monitor <b style="color:var(--warm)">beta</b> · código sob licença MIT · <a href="https://github.com/RickVilela/sky-monitor/blob/main/CREDITOS.md">créditos</a></span>
+    <span>Feito para quem gosta de um setup bonito ✨</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(() => {
+  // Aparecer ao rolar
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {if (e.isIntersecting) {e.target.classList.add('in'); seen.unobserve(e.target);}}), {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el => seen.observe(el));
+
+  // Botão de download aponta direto para o .zip da última versão, quando existir
+  fetch('https://api.github.com/repos/' + window.SKY_REPO + '/releases/latest').then(r => r.ok ? r.json() : null).then(rel => {
+    const asset = rel?.assets?.find(a => a.name.endsWith('.zip'));
+    const link = document.getElementById('download');
+    if (asset) link.href = asset.browser_download_url;
+    if (rel?.tag_name) link.lastChild.textContent = ' Baixar ' + rel.tag_name + ' para Windows';
+  }).catch(() => {});
+
+  // Suporte por e-mail: abre o app de e-mail da pessoa com assunto e modelo preenchidos.
+  const mail = window.SKY_SUPPORT;
+  const templates = {
+    ajuda:['[Sky Monitor beta] Não consegui instalar', 'Em qual passo travei:\n\nO que aparece na tela (se puder, anexe um print):\n\nVersão do Windows:'],
+    erro:['[Sky Monitor beta] Erro', 'O que aconteceu:\n\nO que eu esperava:\n\nPassos para repetir:\n1.\n2.\n\nVersão do Windows:\nCelular/tablet e versão do Fully Kiosk:\n\nDica: o botão Suporte do Sky Studio já envia os registros de erro.'],
+    ideia:['[Sky Monitor beta] Ideia', 'Minha ideia:\n\nPor que ela seria útil:'],
+  };
+  const mailto = (subject, body) => 'mailto:' + mail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  document.querySelectorAll('.support-card').forEach(card => {const [s, b] = templates[card.dataset.kind]; card.href = mailto(s, b);});
+  const direct = document.getElementById('support-mail'); direct.textContent = mail; direct.href = 'mailto:' + mail;
+
+  const cfg = window.SKY_DONATE || {};
+  if (cfg.sponsors) {const a = document.getElementById('sponsors'); a.href = 'https://github.com/sponsors/' + cfg.sponsors; a.hidden = false;}
+  if (cfg.kofi) {const a = document.getElementById('kofi'); a.href = 'https://ko-fi.com/' + cfg.kofi; a.hidden = false;}
+
+  // Pix "copia e cola" (BR Code estático) gerado a partir da chave
+  if (cfg.pixKey) {
+    const clean = (s, n) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().slice(0, n);
+    const f = (id, v) => id + String(v.length).padStart(2, '0') + v;
+    const account = f('00', 'br.gov.bcb.pix') + f('01', cfg.pixKey);
+    let code = f('00', '01') + f('26', account) + f('52', '0000') + f('53', '986') + f('58', 'BR') +
+      f('59', clean(cfg.pixName || 'SKY MONITOR', 25)) + f('60', clean(cfg.pixCity || 'BRASIL', 15)) + f('62', f('05', '***')) + '6304';
+    let crc = 0xFFFF;
+    for (const ch of code) {crc ^= ch.charCodeAt(0) << 8; for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1; crc &= 0xFFFF;}
+    code += crc.toString(16).toUpperCase().padStart(4, '0');
+    document.getElementById('pix').classList.add('on');
+    document.getElementById('pix-key').textContent = 'Chave: ' + cfg.pixKey;
+    if (window.qrcode) {const qr = qrcode(0, 'M'); qr.addData(code); qr.make(); document.getElementById('pix-qr').innerHTML = qr.createImgTag(5, 0);}
+    document.getElementById('pix-copy').onclick = async e => {
+      try {await navigator.clipboard.writeText(code); e.target.textContent = 'Copiado! Cole no app do banco';} catch (_) {prompt('Copie o código Pix:', code);}
+    };
+  }
+})();
+</script>
+</body>
+</html>

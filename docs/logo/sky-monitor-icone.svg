@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sky Monitor">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1a33"/>
+      <stop offset="1" stop-color="#050912"/>
+    </linearGradient>
+    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2fd4ff" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#2fd4ff"/>
+      <stop offset=".7" stop-color="#7ee4ae"/>
+      <stop offset="1" stop-color="#7ee4ae" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#2fd4ff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#2fd4ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9df0ff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-200%" width="140%" height="500%" filterUnits="objectBoundingBox">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <clipPath id="tile"><rect width="512" height="512" rx="116"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <!-- Aurora: o "céu" -->
+    <path d="M-20 205 C 90 120, 190 250, 300 165 S 470 120, 540 170" fill="none" stroke="url(#aurora)" stroke-width="64" stroke-linecap="round" opacity=".35" filter="url(#soft)"/>
+    <path d="M-20 205 C 90 120, 190 250, 300 165 S 470 120, 540 170" fill="none" stroke="url(#aurora)" stroke-width="18" stroke-linecap="round"/>
+    <!-- Estrelas -->
+    <circle cx="118" cy="104" r="7" fill="#fff"/>
+    <circle cx="398" cy="86" r="5" fill="#fff" opacity=".8"/>
+    <circle cx="430" cy="236" r="4" fill="#fff" opacity=".6"/>
+    <!-- Pulso: o "monitor" -->
+    <path d="M76 340 H186 L214 280 L252 404 L292 300 L316 340 H436" fill="none" stroke="#2fd4ff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" opacity=".35" filter="url(#soft)"/>
+    <path d="M76 340 H186 L214 280 L252 404 L292 300 L316 340 H436" fill="none" stroke="url(#pulse)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="436" cy="340" r="20" fill="#7ee4ae"/>
+  </g>
+  <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="6"/>
+</svg>
