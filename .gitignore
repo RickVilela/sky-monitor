@@ -19,3 +19,7 @@ integrations/browser/sky-config.json
 *.log
 *.log.old
 *.tmp
+
+# Atualizações automáticas (cópias de segurança e preferência de cada PC)
+.atualizacoes/
+updates.json

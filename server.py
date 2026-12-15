@@ -19,11 +19,12 @@ from werkzeug.exceptions import HTTPException
 
 from assistant_state import Assistant
 from avatars import MAX_BYTES as AVATAR_MAX, AvatarLibrary
+from updater import Updater
 from config_store import (DEFAULTS, ID, MEDIA_EXTENSIONS, clean_config, obj, read_json,
                           revision, text, write_json)
 from win_audio import AudioSpectrum
 
-VERSION = '4.0-beta'
+VERSION = '4.0.1-beta'
 SUPPORT_EMAIL = 'henrique.vilela.f159@gmail.com'
 root = Path(__file__).resolve().parent
 data_dir = Path(os.environ.get('SKY_DATA_DIR', root))
@@ -48,6 +49,7 @@ DISPLAY_FILES = ('index.html', 'assets/fonts.css', 'assets/display.css', 'assets
 app = Flask(__name__, static_folder='assets', static_url_path='/assets')
 app.config.update(MAX_CONTENT_LENGTH=101*1024*1024, SOCK_SERVER_OPTIONS={'ping_interval': 15})
 sock = Sock(app)
+updater = Updater(root, data_dir, VERSION, app.logger)
 
 BUILTIN_WALLS = (
     ('aurora-viva.mp4', 'Aurora viva', 'aurora'),
@@ -462,6 +464,39 @@ def assistant_test_reminder():
     return no_cache(jsonify(ok=True))
 
 
+@app.get('/update/status')
+def update_status():
+    local()
+    return no_cache(jsonify(updater.status()))
+
+
+@app.post('/update/check')
+def update_check():
+    local()
+    updater.check()
+    return no_cache(jsonify(updater.status()))
+
+
+@app.post('/update/apply')
+def update_apply():
+    """Baixa e instala a versão nova em segundo plano; o servidor reinicia sozinho."""
+    local()
+    status = updater.status()
+    if status['dev']:
+        abort(409, 'Esta é uma pasta de desenvolvimento (Git). Atualize com git pull.')
+    if not status['available']:
+        abort(409, 'Você já está na versão mais recente.')
+    threading.Thread(target=updater.apply, name='Atualizando', daemon=True).start()
+    return no_cache(jsonify(applying=True, version=status['available']))
+
+
+@app.post('/update/settings')
+def update_settings():
+    local()
+    updater.set_auto(obj(request.get_json()).get('auto'))
+    return no_cache(jsonify(updater.status()))
+
+
 @app.post('/avatar/upload')
 def avatar_upload():
     """Recebe um personagem 3D (.glb) enviado pela pessoa no Studio."""
@@ -750,5 +785,6 @@ if __name__ == '__main__':
         prepare_extension()
     except OSError as error:
         app.logger.warning('Extensão: %s', error)
+    updater.start()
     app.run(host='0.0.0.0', port=port, threaded=True)
 

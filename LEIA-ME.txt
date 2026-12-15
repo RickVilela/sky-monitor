@@ -6,6 +6,12 @@ O painel se adapta a qualquer tela: em pé (celular) ou deitada (tablet, TV).
 
 No Windows
 
+Atualizações automáticas: o Sky Monitor procura versões novas no GitHub ao
+ligar e a cada 6 horas, e se atualiza sozinho em segundo plano (cerca de 1
+minuto). Configurações, personagens, mídia e a extensão são mantidos; os
+arquivos antigos ficam em .atualizacoes. Para desligar ou atualizar na hora:
+Sky Studio → Primeiros passos → Atualizações.
+
 1. Dê dois cliques em instalar.bat (precisa do Python 3.11+). Ele instala tudo,
    liga o início automático com o Windows, cria o atalho Sky Studio e libera o
    celular no firewall (aceite o pedido de permissão do Windows).

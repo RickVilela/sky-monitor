@@ -299,7 +299,7 @@
       ui.create('p', 'hint', 'Outra opção: no celular, na notificação de USB, escolha "Somente carregar".'));
     box.append(line, ui.create('p', 'hint', 'Os itens se marcam sozinhos quando o Sky Monitor detecta que estão funcionando.'));
     queueMicrotask(render);
-    return [support(), box, usb];
+    return [support(), window.SkyUpdates ? SkyUpdates.group(ui) : '', box, usb].filter(Boolean);
   }
 
   // Suporte: o e-mail abre pronto com o diagnóstico e os últimos erros do log.

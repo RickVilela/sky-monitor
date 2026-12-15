@@ -885,6 +885,7 @@
   SkyExtension.connect({create, button, group, request, jsonOptions, message});
   SkyCompanionStudio.connect({create, button, group, request, jsonOptions, message});
   SkySetup.connect({create, button, group, request, jsonOptions, message}, setPage);
+  window.SkyUpdates?.connect({create, button, group, request, jsonOptions, message});
   // Na primeira vez (ou enquanto faltar algo essencial), o Studio abre no tutorial.
   if (!initialPage) SkySetup.firstRun().then(pending => {if (pending && page === 'edit') setPage('setup');});
   setPage(page);

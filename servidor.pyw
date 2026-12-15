@@ -3,6 +3,7 @@ import os
 import runpy
 import socket
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -19,6 +20,12 @@ def already_running():
 
 
 def main():
+    # Depois de uma atualização, o servidor antigo ainda está fechando: espera a porta liberar.
+    if '--esperar-porta' in sys.argv:
+        for _ in range(60):
+            if not already_running():
+                break
+            time.sleep(1)
     if already_running():
         return
     try:
