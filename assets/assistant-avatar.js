@@ -92,6 +92,48 @@ uniform mat4 uToModel, uFromModel;`)
   };
 }
 
+// Modelos antigos do Sketchfab usam o material "specular-glossiness", que a biblioteca 3D não lê mais
+// (o modelo ficaria cinza). Converte para o material atual mantendo a textura de cor.
+class SpecularGlossiness {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = 'KHR_materials_pbrSpecularGlossiness';
+  }
+  extendMaterialParams(index, params) {
+    const ext = this.parser.json.materials[index]?.extensions?.[this.name];
+    if (!ext) return Promise.resolve();
+    const pending = [];
+    params.color = new T.Color(1, 1, 1);
+    params.opacity = 1;
+    if (Array.isArray(ext.diffuseFactor)) {
+      params.color.setRGB(ext.diffuseFactor[0], ext.diffuseFactor[1], ext.diffuseFactor[2], T.LinearSRGBColorSpace);
+      params.opacity = ext.diffuseFactor[3] ?? 1;
+    }
+    if (ext.diffuseTexture) pending.push(this.parser.assignTexture(params, 'map', ext.diffuseTexture, T.SRGBColorSpace));
+    params.metalness = 0;
+    params.roughness = 1 - Math.min(1, ext.glossinessFactor ?? 1) * .75;
+    return Promise.all(pending);
+  }
+}
+
+// Base, chão ou pedestal que vem junto com o personagem: esconde para enquadrar só ele.
+function hideBase(scene) {
+  scene.updateMatrixWorld(true);
+  const meshes = [];
+  scene.traverse(part => {if (part.isMesh) meshes.push(part);});
+  if (meshes.length < 2) return;
+  const boxes = meshes.map(mesh => new T.Box3().setFromObject(mesh, true));
+  const all = boxes.reduce((box, item) => box.union(item), new T.Box3());
+  const total = all.getSize(new T.Vector3());
+  meshes.forEach((mesh, index) => {
+    const box = boxes[index], size = box.getSize(new T.Vector3());
+    const named = /(ground|floor|base|pedestal|platform|plinth|podium|stand|stage|plane|shadow)/i.test(mesh.name + ' ' + (mesh.parent?.name || ''));
+    const flatAtBottom = size.y < total.y * .12 && box.max.y <= all.min.y + total.y * .15
+      && Math.max(size.x, size.z) >= Math.max(total.x, total.z) * .7;
+    if ((named && size.y < total.y * .3) || flatAtBottom) mesh.visible = false;
+  });
+}
+
 async function loadImported(skin, signal) {
   const {GLTFLoader} = await import('./vendor/loaders/GLTFLoader.js');
   const url = new URL(modelPath(skin),location.origin);
@@ -103,11 +145,17 @@ async function loadImported(skin, signal) {
   });
   const response = await fetch(url,{signal,cache:skin.startsWith('custom-') ? 'default' : 'force-cache'});
   if (!response.ok) throw new Error('Modelo 3D indisponível.');
-  const gltf = await new GLTFLoader(manager).parseAsync(await response.arrayBuffer(),new URL('.',url).href);
+  const loader = new GLTFLoader(manager);
+  loader.register(parser => new SpecularGlossiness(parser));
+  const gltf = await loader.parseAsync(await response.arrayBuffer(),new URL('.',url).href);
+  hideBase(gltf.scene);
   const figure = new T.Group(), pivot = new T.Group();
   pivot.add(gltf.scene);
   figure.add(pivot);
-  const bounds = new T.Box3().setFromObject(gltf.scene,true);
+  const bounds = new T.Box3();
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(part => {if (part.isMesh && part.visible) bounds.union(new T.Box3().setFromObject(part,true));});
+  if (bounds.isEmpty()) bounds.setFromObject(gltf.scene,true);
   const size = bounds.getSize(new T.Vector3()), center = bounds.getCenter(new T.Vector3());
   const height = Math.max(.01,size.y);
   const faces = [];
