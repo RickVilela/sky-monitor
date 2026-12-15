@@ -1,4 +1,4 @@
-# Scripts do Windows precisam de quebra de linha CRLF, inclusive no .zip baixado do GitHub.
-*.bat text eol=crlf
-*.cmd text eol=crlf
-*.ps1 text eol=crlf
+# Scripts do Windows guardados exatamente como estão (com CRLF), para o .zip baixado do GitHub funcionar.
+*.bat -text
+*.cmd -text
+*.ps1 -text
