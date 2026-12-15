@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const labels = {claude:'Claude',chatgpt:'ChatGPT',codex:'Codex',whatsapp:'WhatsApp Web',foco:'Pomodoro'};
+  const labels = {claude:'Claude',chatgpt:'ChatGPT',codex:'Codex',whatsapp:'WhatsApp Web',gmail:'Gmail',discord:'Discord',telegram:'Telegram',foco:'Pomodoro'};
   const states = {ready:'Pronto',working:'Trabalhando',attention:'Precisa de você',idle:'Disponível'};
   let ui, data, draft, profiles = [], polling = false, busy = false, voice = false, speaking = false;
   let clockOffset = 0, testReaction;
@@ -21,13 +21,12 @@
 
   function paintAvatar(avatar, skin) {
     avatar.dataset.skin = skin;
-    avatar.style.backgroundImage = 'url("/assets/models/'+skin+'.png")';
+    avatar.style.backgroundImage = 'url("'+(skin.startsWith('custom-') ? '/assets/brand/icone.svg' : '/assets/models/'+skin+'.png')+'")';
     if (avatar.id === 'studio-robot-face') {
       const mood = speaking ? 'speaking' : data && data.alerts.length ? 'attention' :
         data && data.timer.phase === 'focus' ? 'focus' : data && data.timer.phase === 'break' ? 'ready' : 'idle';
-      $('studio-avatar').dataset.headphones = String(Boolean(data?.headphones));
       window.SkyAvatar3D?.show($('studio-avatar'),{
-        skin,mood,enabled:draft?.avatar3d,interactive:true,headphones:data?.headphones,
+        skin,mood,enabled:draft?.avatar3d,interactive:true,music:data?.music,
         reaction:testReaction?.until > Date.now() ? testReaction : null,
       });
     }
@@ -144,7 +143,7 @@
     const toggle = (key,caption) => control(key,caption,{type:'checkbox'});
     const number = (key,caption,bounds) => control(key,caption,{type:'number',bounds});
     const profile = (key,caption) => control(key,caption,{choices:[['','Nenhum'],...profiles.map(p=>[p.id,p.name])]});
-    appearance.append(toggle('robot','Mostrar assistente no painel'),toggle('audioHeadphones','Mostrar fone quando houver áudio'),
+    appearance.append(toggle('robot','Mostrar assistente no painel'),
       toggle('graph','Mostrar histórico de temperatura'),
       toggle('alerts','Mostrar alertas térmicos'),ui.pair(number('cpuLimit','Alerta CPU (°C)',[40,110]),number('gpuLimit','Alerta GPU (°C)',[40,110])));
     const skin = ui.group('Skin do assistente');
@@ -174,6 +173,49 @@
       skins.append(option);
     }
     skin.append(skins);
+    // Personagem próprio: a pessoa envia um modelo .glb e ele vira mais uma skin.
+    const upload = document.createElement('input');
+    upload.type = 'file';
+    upload.accept = '.glb';
+    upload.hidden = true;
+    upload.onchange = async () => {
+      const file = upload.files[0];
+      upload.value = '';
+      if (!file) return;
+      if (file.size > 30*1024*1024) {ui.message('O modelo passa de 30 MB. Reduza as texturas ou use outro modelo.',true); return;}
+      ui.message('Enviando '+file.name+'…');
+      try {
+        const form = new FormData();
+        form.append('file',file);
+        const added = await ui.request('/avatar/upload',{method:'POST',body:form});
+        const fresh = await ui.request('/assistant/settings');
+        apply(fresh);
+        draft.robotSkin = added.id;
+        paintAvatar($('studio-robot-face'),added.id);
+        ui.renderInspector();
+        ui.message(added.animated
+          ? added.name+' adicionado. Clique em Salvar preferências para usar no painel.'
+          : added.name+' adicionado. Ele não tem animação própria, então fica mais parado. Clique em Salvar preferências para usar.');
+      } catch (error) {ui.message(error.message,true);}
+    };
+    const own = ui.create('div','own-avatars');
+    own.append(ui.create('p','hint','Tem um personagem 3D? Envie um arquivo .glb (até 30 MB). No Sketchfab, baixe como “glTF Binary”; no Blender, exporte como .glb; o Ready Player Me também gera .glb.'),
+      ui.button('Enviar meu personagem (.glb)',() => upload.click(),'quiet','upload'),upload);
+    for (const [id,name] of data.skins.filter(([id]) => id.startsWith('custom-'))) {
+      own.append(ui.button('Remover “'+name+'”',async () => {
+        if (!confirm('Remover o personagem “'+name+'” deste PC?')) return;
+        try {
+          await ui.request('/avatar/custom/'+id,{method:'DELETE'});
+          const fresh = await ui.request('/assistant/settings');
+          if (draft.robotSkin === id) draft.robotSkin = fresh.preferences.robotSkin;
+          apply(fresh);
+          paintAvatar($('studio-robot-face'),draft.robotSkin);
+          ui.renderInspector();
+          ui.message(name+' removido.');
+        } catch (error) {ui.message(error.message,true);}
+      },'quiet danger'));
+    }
+    skin.append(own);
     night.append(toggle('night','Ativar por horário'),ui.pair(control('nightStart','Início',{type:'time'}),control('nightEnd','Fim',{type:'time'})),
       control('nightDim','Escurecimento',{type:'range',bounds:[10,80]}));
     focus.append(ui.pair(number('focusMinutes','Foco (min)',[1,180]),number('breakMinutes','Pausa (min)',[1,60])),
@@ -183,7 +225,7 @@
       profile('musicProfile','Ao tocar áudio'),profile('restProfile','Quando o PC ficar ocioso'),
       number('idleMinutes','Tempo ocioso (min)',[1,180]));
     const goExtension = ui.button('Abrir aba Extensão',() => document.querySelector('nav [data-page=extension]').click(),'quiet');
-    integrations.append(ui.create('p','hint','WhatsApp Web, Claude e ChatGPT chegam ao painel pela extensão do navegador.'),goExtension);
+    integrations.append(ui.create('p','hint','WhatsApp, Gmail, Discord, Telegram, Claude e ChatGPT chegam ao painel pela extensão do navegador.'),goExtension);
     model.append(control('model','Modelo local do Ollama',{maxLength:80}),
       ui.create('p','hint','Os comandos de foco, avisos e temperatura funcionam sem modelo.'));
     const store = ui.button('Salvar preferências',async () => {

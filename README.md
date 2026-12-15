@@ -25,7 +25,7 @@
 ## O que ele faz
 
 - **Painel ao vivo** — CPU, GPU, memória, SSD e temperaturas (com o LibreHardwareMonitor).
-- **Personagem 3D companheiro** — comemora quando você abre um jogo, reclama do calor, dorme quando você sai, lembra de beber água. Quatro personalidades: animado, fofo, sarcástico e calmo.
+- **Personagem 3D companheiro** — comemora quando você abre um jogo, reclama do calor, dorme quando você sai, lembra de beber água. Quatro personalidades: animado, fofo, sarcástico e calmo. Dá para **enviar o seu próprio personagem 3D** (.glb).
 - **Visualizador de música** — o espectro e a dancinha seguem o som do Windows.
 - **Avisos de apps** — não lidas do WhatsApp, Gmail, Discord e Telegram, e quando o Claude ou o ChatGPT terminam (pela extensão do navegador).
 - **Clima, lembretes e Pomodoro** — liga só o que quiser.

@@ -115,7 +115,8 @@ class Assistant:
         stored = saved.get('preferences', {})
         self.prefs = {key: stored.get(key, value) for key, value in DEFAULTS.items()}
         # Skins 2D antigas foram removidas: quem usava uma passa para o Atlas, sempre em 3D.
-        if self.prefs['robotSkin'] not in SKINS:
+        self.custom_skins = dict  # trocado pelo servidor: personagens enviados pela pessoa
+        if self.prefs['robotSkin'] not in SKINS and not self.prefs['robotSkin'].startswith('custom-'):
             self.prefs['robotSkin'] = DEFAULTS['robotSkin']
         self.prefs['avatar3d'] = True
         self.timer = saved.get('timer', {'phase': 'idle', 'cycles': 0})
@@ -134,6 +135,16 @@ class Assistant:
         self.context_at = -100
         self.context = ('', 0)
         self.ready = path.exists()
+
+    def skins(self):
+        return {**SKINS, **self.custom_skins()}
+
+    def forget_skin(self, key):
+        """Personagem removido: quem o usava volta para o padrão."""
+        with self.lock:
+            if self.prefs['robotSkin'] == key:
+                self.prefs['robotSkin'] = DEFAULTS['robotSkin']
+                self.persist()
 
     def persist(self):
         write_json(self.path, {'preferences': self.prefs, 'timer': self.timer, 'muted': self.muted,
@@ -156,7 +167,7 @@ class Assistant:
             elif key == 'reminders':
                 validated[key] = clean_reminders(value)
             elif key == 'robotSkin':
-                validated[key] = choice(value, tuple(SKINS))
+                validated[key] = choice(value, tuple(self.skins()))
             else:
                 value = text(value, 240 if key == 'gamePrograms' else 80).strip()
                 if key in ('nightStart', 'nightEnd') and not CLOCK.fullmatch(value):
@@ -182,13 +193,13 @@ class Assistant:
 
     def track_headphones(self, audio):
         with self.lock:
-            if self.prefs['robot'] and self.prefs['audioHeadphones']:
+            if self.prefs['robot'] and self.prefs['modMusic']:
                 if audio.frame()['level'] >= .0015:
                     self.last_sound = time.monotonic()
 
     def avatar_audio(self):
         with self.lock:
-            return self.prefs['robot'] and self.prefs['avatar3d'] and self.prefs['audioHeadphones']
+            return self.prefs['robot'] and self.prefs['avatar3d'] and self.prefs['modMusic']
 
     def advance(self, now):
         timer = self.timer
@@ -290,8 +301,8 @@ class Assistant:
                     sources[name] = item
             result = {
                 'now': now, 'robot': style['robot'], 'skin': style['robotSkin'],
-                'skinName': SKINS.get(style['robotSkin'], 'Sky'), 'avatar3d': style['avatar3d'],
-                'headphones': style['audioHeadphones'] and time.monotonic()-self.last_sound < 3.2,
+                'skinName': self.skins().get(style['robotSkin'], 'Sky'), 'avatar3d': style['avatar3d'],
+                'music': style['modMusic'] and time.monotonic()-self.last_sound < 3.2,
                 'avatarAudio': self.avatar_audio(),
                 'graph': style['graph'], 'nightDim': style['nightDim'] if is_night else 0,
                 'timer': dict(self.timer), 'quiet': quiet, 'whatsappMuted': self.muted, 'alerts': alerts,
@@ -309,7 +320,7 @@ class Assistant:
             if admin:
                 if not self.ready:
                     self.persist()
-                result.update(preferences=dict(style), token=self.token, skins=list(SKINS.items()),
+                result.update(preferences=dict(style), token=self.token, skins=list(self.skins().items()),
                               weatherError=self.companion.weather_error)
             return result
 

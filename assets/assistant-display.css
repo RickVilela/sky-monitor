@@ -41,12 +41,8 @@
 
 
 #assistant[data-mood=greeting]{--robot-color:#86f2c1}
-[data-headphones=true] .robot-portrait:not([data-render="3d"])::after,
-#studio-avatar[data-headphones=true]:not([data-render="3d"])::after{content:"";position:absolute;left:8%;right:8%;top:6%;height:65%;border:.2em solid #78dcfa;border-bottom:0;border-radius:50% 50% 0 0;pointer-events:none;box-shadow:0 -.12em .3em #5be6ff70}
 
 
-[data-headphones=true] .robot-portrait:not([data-render="3d"])::before,
-#studio-avatar[data-headphones=true]:not([data-render="3d"])::before{content:"";position:absolute;z-index:1;left:8%;right:8%;height:26%;top:52%;background:linear-gradient(#142a40,#142a40) left center/12% 100% no-repeat,linear-gradient(#142a40,#142a40) right center/12% 100% no-repeat;pointer-events:none}
 
 
 /* Ações espontâneas no modo 2D (sem WebGL). */

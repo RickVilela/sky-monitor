@@ -18,6 +18,7 @@ from simple_websocket import ConnectionClosed
 from werkzeug.exceptions import HTTPException
 
 from assistant_state import Assistant
+from avatars import MAX_BYTES as AVATAR_MAX, AvatarLibrary
 from config_store import (DEFAULTS, ID, MEDIA_EXTENSIONS, clean_config, obj, read_json,
                           revision, text, write_json)
 from win_audio import AudioSpectrum
@@ -36,6 +37,8 @@ loopback = ('127.0.0.1', '::1', '::ffff:127.0.0.1')
 display_clients = {}
 audio = AudioSpectrum()
 assistant = Assistant(data_dir / 'assistant.json')
+avatars = AvatarLibrary(data_dir / 'avatars')
+assistant.custom_skins = avatars.names
 DISPLAY_FILES = ('index.html', 'assets/fonts.css', 'assets/display.css', 'assets/scene.js',
                  'assets/display.js', 'assets/assistant-display.js', 'assets/companion-brain.js', 'assets/app-icons.js', 'assets/assistant-display.css',
                  'assets/assistant-avatar.js', 'assets/vendor/three.module.min.js',
@@ -455,6 +458,39 @@ def assistant_test_reminder():
     local()
     label = obj(request.get_json()).get('text')
     assistant.companion.test_reminder(text(label, 80).strip() or 'Lembrete de teste ⏰')
+    return no_cache(jsonify(ok=True))
+
+
+@app.post('/avatar/upload')
+def avatar_upload():
+    """Recebe um personagem 3D (.glb) enviado pela pessoa no Studio."""
+    local()
+    upload_file = request.files.get('file')
+    if not upload_file or not upload_file.filename:
+        abort(400, 'Selecione um arquivo .glb.')
+    if Path(upload_file.filename).suffix.lower() != '.glb':
+        abort(400, 'Use um arquivo .glb (glTF binário). No Sketchfab, baixe como "glTF Binary".')
+    data = upload_file.stream.read(AVATAR_MAX + 1)
+    key, name, details = avatars.add(data, upload_file.filename)
+    return no_cache(jsonify(id=key, name=name, **details))
+
+
+@app.get('/avatar/custom/<key>.glb')
+def avatar_file(key):
+    path = avatars.path(key)
+    if path is None:
+        abort(404)
+    response = send_file(path, mimetype='model/gltf-binary', conditional=True)
+    response.headers['Cache-Control'] = 'max-age=86400'
+    return response
+
+
+@app.delete('/avatar/custom/<key>')
+def avatar_delete(key):
+    local()
+    if not avatars.remove(key):
+        abort(404)
+    assistant.forget_skin(key)
     return no_cache(jsonify(ok=True))
 
 

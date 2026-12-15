@@ -134,7 +134,7 @@
       }
       if ((hour >= 23 || hour < 5) && Math.random() < .4) return say(state, 'late', {}, now);
     }
-    if (mods.modMusic && state.headphones && Math.random() < .6) return say(state, 'music', {}, now);
+    if (mods.modMusic && state.music && Math.random() < .6) return say(state, 'music', {}, now);
     const weather = state.weather;
     if (mods.modWeather && weather && now-lastWeather > 40*60000 && Math.random() < .5) {
       lastWeather = now;

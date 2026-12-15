@@ -10,6 +10,7 @@ profiles.json
 media-library.json
 camera.json
 media/
+avatars/
 desktop-profile/
 camera-tls/
 integrations/browser/sky-config.json

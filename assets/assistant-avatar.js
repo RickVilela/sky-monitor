@@ -1,40 +1,22 @@
 import * as T from './vendor/three.module.min.js';
 
-const isImported = skin => /^avatar-(?:[1-4]|x|batman)$/.test(skin);
+// Personagens que vêm com o Sky Monitor e os enviados pela pessoa no Studio.
+const isImported = skin => /^avatar-(?:[1-4]|x|batman)$/.test(skin) || /^custom-[a-f0-9]{12}$/.test(skin);
+const modelPath = skin => skin.startsWith('custom-') ? '/avatar/custom/'+skin+'.glb' : '/assets/models/'+skin+'.glb';
 const supports = isImported;
-
-function makeHeadphones(radius, height) {
-  const group = new T.Group();
-  const shell = new T.MeshStandardMaterial({color:0x18263c,roughness:.38,metalness:.23});
-  const pad = new T.MeshStandardMaterial({color:0x334861,roughness:.82});
-  const light = new T.MeshStandardMaterial({color:0x70ddff,emissive:0x408ab8,emissiveIntensity:.6});
-  const band = new T.Mesh(new T.TorusGeometry(radius,radius*.085,8,25,Math.PI),shell);
-  band.scale.y = height/radius;
-  group.add(band);
-  for (const side of [-1,1]) {
-    for (const [material, thickness, size, offset] of [[pad,.17,.31,-.01],[shell,.22,.34,.12],[light,.052,.18,.25]]) {
-      const cup = new T.Mesh(new T.CylinderGeometry(radius*size,radius*size,radius*thickness,16),material);
-      cup.rotation.z = Math.PI/2;
-      cup.position.set(side*radius*(.99+offset),-radius*.015,0);
-      group.add(cup);
-    }
-  }
-  group.visible = false;
-  return group;
-}
 
 const boneName = name => name.toLowerCase().replace(/^(?:mixamorig|wolf3d)[_:\-]?/,'').replace(/_\d+$/,'');
 
 async function loadImported(skin, signal) {
   const {GLTFLoader} = await import('./vendor/loaders/GLTFLoader.js');
-  const url = new URL('/assets/models/'+skin+'.glb',location.origin);
+  const url = new URL(modelPath(skin),location.origin);
   const manager = new T.LoadingManager();
   manager.setURLModifier(source => {
     const resolved = new URL(source,location.href);
     if (resolved.href === url.href || (resolved.protocol === 'blob:' && resolved.origin === location.origin)) return source;
     throw new Error('O avatar precisa conter todos os próprios arquivos.');
   });
-  const response = await fetch(url,{signal,cache:'force-cache'});
+  const response = await fetch(url,{signal,cache:skin.startsWith('custom-') ? 'default' : 'force-cache'});
   if (!response.ok) throw new Error('Modelo 3D indisponível.');
   const gltf = await new GLTFLoader(manager).parseAsync(await response.arrayBuffer(),new URL('.',url).href);
   const figure = new T.Group(), pivot = new T.Group();
@@ -62,12 +44,6 @@ async function loadImported(skin, signal) {
     pivot.scale.setScalar(factor);
     pivot.position.set(-center.x*factor,.1-(full ? center.y : portraitY)*factor,-center.z*factor);
   };
-  const headphones = makeHeadphones(faceSize ? faceSize.x*.56 : height*.061,
-                                    faceSize ? faceSize.y*.65 : height*.076);
-  headphones.position.copy(faceCenter || new T.Vector3(center.x,bounds.max.y-height*.085,center.z));
-  headphones.position.z -= faceSize ? faceSize.z*.11 : 0;
-  pivot.add(headphones);
-  if (head) head.attach(headphones);
   frameModel(false);
 
   let mixer;
@@ -140,7 +116,7 @@ async function loadImported(skin, signal) {
       }
     }
   }
-  return {figure,frameModel,react,mixer,root:gltf.scene,headphones};
+  return {figure,frameModel,react,mixer,root:gltf.scene};
 }
 
 function dispose(model) {
@@ -235,7 +211,7 @@ function mount(host, interactive) {
   scene.add(new T.HemisphereLight(0xddecff,0x727d9b,1.65),key,edge,fill);
   let active = false, intersecting = true, lost = false, model, lastSkin, width = 0, height = 0;
   let renderAt = 0, mood = 'idle', yaw = -.18, pitch = .04, drag, frame = 0, generation = 0, full = false, loading;
-  let headphones = false, playback, music = 0;
+  let musicOn = false, playback, music = 0;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function resize() {
@@ -254,7 +230,7 @@ function mount(host, interactive) {
     if (!active || !intersecting || lost || document.hidden || !model || !width || !height) return;
     const animated = !motion.matches;
     const reacting = playback && (playback.started == null || ts-playback.started < 1000*reactionDurations[playback.kind]);
-    const cadence = interactive || reacting || headphones ? 40 : 75;
+    const cadence = interactive || reacting || musicOn ? 40 : 75;
     if (!animated || ts-renderAt >= cadence) {
       const elapsed = Math.min(.15,(ts-renderAt)/1000);
       renderAt = ts;
@@ -262,13 +238,12 @@ function mount(host, interactive) {
       const moving = animated && !drag;
       const kind = moving && reacting ? playback.kind : null;
       const phase = kind ? (ts-playback.started)/1000 : 0;
-      const target = moving && headphones && ts-audioAt < 650 ? audioPower : 0;
+      const target = moving && musicOn && ts-audioAt < 650 ? audioPower : 0;
       music = T.MathUtils.lerp(music,target,target > music ? .54 : .21);
       const pose = reactionPose(moving ? ts : 0,kind,phase,moving ? music : 0,mood);
       model.figure.rotation.set(pitch+pose.lean,yaw+pose.look*.34+pose.spin,pose.sway*.45);
       model.figure.position.y = pose.rise;
       const blink = (ts % 4340) > 4100 && (ts % 4340) < 4270;
-      model.headphones.visible = headphones;
       model.react({mood,blink:blink && animated,time:animated ? ts : 0,elapsed,animated,pose});
       renderer.render(scene,camera);
     }
@@ -336,8 +311,8 @@ function mount(host, interactive) {
     host.dataset.render = canvas.hidden ? '2d' : '3d';
   }
 
-  return ({skin, mood:state, enabled, headphones:wearing, reaction}) => {
-    headphones = Boolean(wearing);
+  return ({skin, mood:state, enabled, music:playing, reaction}) => {
+    musicOn = Boolean(playing);
     if (reaction && Object.hasOwn(reactionDurations,reaction.kind)) {
       const key = reaction.kind+':'+reaction.at;
       if (key !== playback?.key) playback = {key,kind:reaction.kind,started:null};

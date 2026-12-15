@@ -141,6 +141,11 @@ Personagem
   reconhecidos sozinhos. Outros: informe o executável na mesma aba.
 - O clima usa o serviço gratuito Open-Meteo, apenas com o nome da cidade.
 - As falas ficam em assets/companion-brain.js, fáceis de editar ou traduzir.
+- Personagem próprio: em Assistente → Skin do assistente, clique em
+  "Enviar meu personagem (.glb)". Aceita arquivos .glb de até 30 MB, com tudo
+  embutido. No Sketchfab, baixe como "glTF Binary"; no Blender, exporte como
+  .glb; o Ready Player Me também gera .glb. Modelos com animação de "parado"
+  ficam mais vivos. Os personagens enviados ficam na pasta avatars deste PC.
 
 Avisos de sites (WhatsApp, Gmail, Discord, Telegram, Claude e ChatGPT)
 

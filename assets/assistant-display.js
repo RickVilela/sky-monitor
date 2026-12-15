@@ -137,11 +137,10 @@
     }
     robot.dataset.mood = mood;
     robot.dataset.reaction = motion?.kind || '';
-    robot.dataset.headphones = String(Boolean(state.headphones));
     face.dataset.skin = state.skin;
-    face.style.backgroundImage = 'url("/assets/models/'+state.skin+'.png")';
+    face.style.backgroundImage = 'url("'+(state.skin.startsWith('custom-') ? '/assets/brand/icone.svg' : '/assets/models/'+state.skin+'.png')+'")';
     window.SkyAvatar3D?.show($('cabinet-avatar'),{
-      skin:state.skin,mood,enabled:state.robot && state.avatar3d,headphones:state.headphones,reaction:motion,
+      skin:state.skin,mood,enabled:state.robot && state.avatar3d,music:state.music,reaction:motion,
     });
     paintApps(sources);
     $('robot-message').textContent = title;

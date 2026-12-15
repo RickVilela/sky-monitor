@@ -284,3 +284,8 @@ h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(25px,3
 .device-picker{display:inline-flex;padding:3px;border-radius:10px;background:#0c1220;border:1px solid #2c374c;gap:3px}
 .device-option{padding:7px 14px;border:0;border-radius:7px;background:none;color:#aebdd3;font-weight:750;cursor:pointer}
 .device-option[aria-pressed=true]{background:#a8edfb;color:#081824}
+.own-avatars{display:grid;gap:8px;margin-top:10px;justify-items:start}
+/* Miniaturas das skins: foto do personagem preenchendo o quadro. */
+.assistant-skin .robot-face{width:46px;height:46px;border-radius:10px;border:0;background-color:#16202f;background-size:cover;background-position:center 22%;clip-path:none}
+.assistant-skin .robot-face::before,.assistant-skin .robot-face::after,.assistant-skin .robot-face i,.assistant-skin .robot-face small{display:none}
+.assistant-skin .robot-face[data-skin^=custom-]{background-size:70%;background-position:center;background-repeat:no-repeat}

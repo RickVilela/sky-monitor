@@ -11,7 +11,7 @@
   const MODULES = [
     ['modPc','Reações ao PC','Percebe jogos abertos (Steam, Epic, Riot…), PC quente, CPU no máximo e dorme quando você sai.'],
     ['modRoutine','Rotina','Bom dia e boa noite, e avisa quando você passa 2h seguidas no PC.'],
-    ['modMusic','Música','Dança e coloca fone quando toca som no PC.'],
+    ['modMusic','Música','Dança no ritmo quando toca som no PC.'],
     ['modReminders','Lembretes','Água, alongar, remédio… você escolhe abaixo.'],
     ['modWeather','Clima','Avisa chuva, frio e calor da sua cidade.'],
     ['modSites','Avisos de sites','WhatsApp, Gmail, Discord, Telegram, Claude e ChatGPT (precisa da extensão).'],
