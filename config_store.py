@@ -15,7 +15,7 @@ DEFAULTS = {
     'cardStyle': 'glass', 'mediaFit': 'cover', 'bootFit': 'contain',
     'bootDuration': 'full', 'bootEffect': 'fade', 'clockType': 'digital',
     'clockFont': 'manrope', 'clockFormat': '24', 'clockSeconds': False,
-    'clockDate': True, 'clockFace': 'marks', 'layout': {}, 'indicators': {},
+    'clockDate': True, 'clockFace': 'marks', 'layout': {}, 'layoutLandscape': {}, 'indicators': {},
     'audioEnabled': False, 'audioStyle': 'bars', 'audioColor': '#50d9f5',
     'audioGain': 100, 'audioOpacity': 90, 'displayShift': True,
 }
@@ -159,7 +159,7 @@ def clean_config(value):
     handlers = {
         **{key: color for key in ('color', 'clockColor', 'audioColor')},
         **{key: media_url for key in ('background', 'startup')},
-        'positions': legacy_positions, 'layout': layout, 'indicators': indicators,
+        'positions': legacy_positions, 'layout': layout, 'layoutLandscape': layout, 'indicators': indicators,
         'themeName': lambda v: text(v, 64), 'preset': lambda v: text(v, 40),
     }
     for key, val in obj(value).items():

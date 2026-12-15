@@ -99,6 +99,9 @@ escolha "Não executar nenhuma ação" para o celular.
 
 No Studio
 
+- Tela deitada: no Editor visual, use a chave Em pé / Deitado no topo da
+  prévia. Cada orientação tem o próprio layout. Na tela deitada, o que você
+  não mexer segue o arranjo automático em duas colunas.
 - Edite na prévia. Arraste os elementos e use a alça no canto inferior para
   redimensionar. As setas movem o elemento em foco, e Shift com setas altera o
   tamanho. Também é possível informar as coordenadas em Propriedades.

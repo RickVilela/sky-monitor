@@ -93,9 +93,11 @@
     if (id === 'audio' && cfg.audioEnabled) scheduleAudio();
   }
 
-  // O Studio edita a versão em pé. No aparelho, uma tela deitada usa o arranjo horizontal.
-  const isLandscape = () => !preview && innerWidth > innerHeight*1.15;
-  const place = id => isLandscape() ? Sky.landscape[id] : Sky.geometry(cfg, id);
+  // Tela deitada: no aparelho, pela proporção da tela; na prévia do Studio, pela chave Em pé / Deitado.
+  let previewLandscape = false;
+  const isLandscape = () => preview ? previewLandscape : innerWidth > innerHeight*1.15;
+  const place = id => Sky.place(cfg, id, isLandscape());
+  const layoutKey = () => isLandscape() ? 'layoutLandscape' : 'layout';
 
   function resize() {
     document.documentElement.classList.toggle('landscape', isLandscape());
@@ -595,9 +597,10 @@
 
   function setBox(id, box) {
     const fitted = Sky.fit(box);
-    cfg.layout = {...cfg.layout, [id]:fitted};
+    const key = layoutKey();
+    cfg[key] = {...cfg[key], [id]:fitted};
     fitLayer(id, fitted);
-    send({type:'sky-transform', id, box:fitted});
+    send({type:'sky-transform', id, box:fitted, orientation:isLandscape() ? 'landscape' : 'portrait'});
   }
 
   function beginDrag(event) {
@@ -609,7 +612,7 @@
     refreshSelection();
     node.focus({preventScroll:true});
     send({type:'sky-select', id});
-    drag = {id, pointer:event.pointerId, x:event.clientX, y:event.clientY, initial:Sky.geometry(cfg,id),
+    drag = {id, pointer:event.pointerId, x:event.clientX, y:event.clientY, initial:place(id),
       resize:event.target.classList.contains('resize'), rect:scene.getBoundingClientRect(), node};
     node.setPointerCapture(event.pointerId);
   }
@@ -643,7 +646,7 @@
       if (!editMode || !direction || !node) return;
       event.preventDefault();
       const id = node.dataset.layer;
-      const box = Sky.geometry(cfg,id);
+      const box = place(id);
       const keys = event.shiftKey ? ['w','h'] : ['x','y'];
       keys.forEach((key,i) => {box[key] += direction[i];});
       setBox(id, box);
@@ -657,7 +660,9 @@
         editMode = Boolean(data.edit);
         selected = data.selected;
         if (Number.isFinite(data.timeOffset)) timeOffset = data.timeOffset;
+        previewLandscape = data.orientation === 'landscape';
         applyConfig(data.config);
+        resize();
         if (data.bootAction === 'play') startBoot();
         else if (data.bootAction === 'stop' && bootRun) finishBoot(bootRun, true);
       } else if (data.type === 'sky-select' && cfg) {

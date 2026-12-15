@@ -82,6 +82,10 @@
         <section class="work-panel stage-panel" id="stage-panel" aria-label="Prévia do painel">
           <header class="panel-bar">
             <div class="panel-label"><svg><use href="#i-phone"/></svg><strong>Prévia em tempo real</strong></div>
+            <div class="orientation-toggle" role="group" aria-label="Orientação da tela">
+              <button type="button" id="orient-portrait" aria-pressed="true">Em pé</button>
+              <button type="button" id="orient-landscape" aria-pressed="false">Deitado</button>
+            </div>
             <div class="view-options">
               <button type="button" class="icon-button" id="edit-toggle" aria-pressed="true" title="Editar posições" aria-label="Editar posições"><svg><use href="#i-edit"/></svg></button>
               <button type="button" class="icon-button" id="view-toggle" aria-pressed="false" title="Ver sem guias" aria-label="Ver sem guias"><svg><use href="#i-eye"/></svg></button>
@@ -94,7 +98,7 @@
             </div>
           </div>
           <footer class="panel-bar panel-foot">
-            <span><i class="status-dot" id="preview-dot"></i><strong>Celular</strong><span class="foot-divider"></span><span>Prévia em pé</span></span>
+            <span><i class="status-dot" id="preview-dot"></i><strong>Celular</strong><span class="foot-divider"></span><span id="orient-label">Prévia em pé</span></span>
             <button type="button" id="boot-preview" class="button quiet" disabled><svg><use href="#i-play"/></svg> Rever abertura</button>
           </footer>
         </section>

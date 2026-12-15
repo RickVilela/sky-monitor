@@ -58,6 +58,10 @@
   let library = [], wallFilter = 'all', wallTarget = 'background', selectedWall = '', profiles = [], selectedProfile = '';
   let studioStatus, noticeTimer, frameRequest, audioState = 'starting', audioActive = false, telemetryState;
   let statusPending = false, automaticPreview;
+  // Orientação editada na prévia: cada uma tem o próprio layout (layout / layoutLandscape).
+  let orientation = 'portrait';
+  const layoutKey = () => orientation === 'landscape' ? 'layoutLandscape' : 'layout';
+  const boxOf = id => Sky.place(config, id, orientation === 'landscape');
   let legacyThemes = {};
   try {legacyThemes = JSON.parse(localStorage.skyThemes || '{}') || {};} catch (_) {}
 
@@ -138,7 +142,7 @@
         displayConfig = {...config,[wallTarget]:selectedWall};
         if (wallTarget === 'background' && ['monitor','alternate'].includes(config.mode)) displayConfig.mode = 'mixed';
       }
-      send({type:'sky-preview',config:displayConfig,edit:pageMode(),selected,timeOffset,bootAction:bootPreviewAction});
+      send({type:'sky-preview',config:displayConfig,edit:pageMode(),selected,timeOffset,bootAction:bootPreviewAction,orientation});
       bootPreviewAction = undefined;
     });
   }
@@ -258,23 +262,27 @@
   function geometryFields() {
     const wrap = group('Posição e tamanho','% da tela');
     const fields = create('div','geometry-fields');
-    const box = Sky.geometry(config, selected);
+    const box = boxOf(selected);
     for (const [key, label, min] of [['x','X',0],['y','Y',0],['w','Larg.',12],['h','Alt.',5]]) {
       fields.append(field(label, box[key], {id:'geo-'+key,type:'number',bounds:[min,100],step:'.01'}, value => {
-        const old = Sky.geometry(config, selected);
-        config.layout = {...config.layout, [selected]:Sky.fit({...old, [key]:value})};
-        config.preset = 'custom';
+        const old = boxOf(selected);
+        const target = layoutKey();
+        config[target] = {...config[target], [selected]:Sky.fit({...old, [key]:value})};
+        if (target === 'layout') config.preset = 'custom';
         edited();
         fillGeometry();
       }));
     }
     const actions = create('div','actions-row');
     actions.append(button('Restaurar elemento', () => {
-      config.layout = {...config.layout};
-      delete config.layout[selected];
-      const legacy = {clock:'clockBlock',cpu:'cpuBlock',gpu:'gpuBlock',ram:'memoryBlock',disk:'memoryBlock'};
-      delete config.positions[legacy[selected]];
-      config.preset = 'custom';
+      const target = layoutKey();
+      config[target] = {...config[target]};
+      delete config[target][selected];
+      if (target === 'layout') {
+        const legacy = {clock:'clockBlock',cpu:'cpuBlock',gpu:'gpuBlock',ram:'memoryBlock',disk:'memoryBlock'};
+        delete config.positions[legacy[selected]];
+        config.preset = 'custom';
+      }
       edited();
       fillGeometry();
     }, 'quiet', 'back'));
@@ -283,7 +291,7 @@
   }
 
   function fillGeometry() {
-    const box = Sky.geometry(config,selected);
+    const box = boxOf(selected);
     for (const [key,value] of Object.entries(box)) {
       const input = $('geo-'+key);
       if (input) input.value = value;
@@ -309,8 +317,9 @@
       const visual = group('Aparência geral');
       visual.append(pair(setting('color'),setting('cardStyle')),setting('opacity'),setting('dim'));
       const reset = group('Posições');
-      reset.append(button('Restaurar todas as posições', () => {
-        config.layout = {}; config.positions = {}; config.preset = 'custom';
+      reset.append(button(orientation === 'landscape' ? 'Restaurar posições da tela deitada' : 'Restaurar todas as posições', () => {
+        if (orientation === 'landscape') config.layoutLandscape = {};
+        else {config.layout = {}; config.positions = {}; config.preset = 'custom';}
         edited();
         message('Posições padrão restauradas na prévia.');
       },'quiet','back'));
@@ -818,14 +827,26 @@
   $('view-toggle').addEventListener('click',() => {guides = false; setPage(page);});
   $('boot-preview').addEventListener('click',() => preview('play'));
   $('preview').addEventListener('load',() => preview());
+  function setOrientation(value) {
+    orientation = value;
+    $('orient-portrait').setAttribute('aria-pressed', String(value === 'portrait'));
+    $('orient-landscape').setAttribute('aria-pressed', String(value === 'landscape'));
+    document.querySelector('.stage-area .phone').classList.toggle('landscape', value === 'landscape');
+    $('orient-label').textContent = value === 'landscape' ? 'Prévia deitada · layout próprio' : 'Prévia em pé';
+    if (page === 'edit') renderInspector();
+    preview();
+  }
+  $('orient-portrait').addEventListener('click', () => setOrientation('portrait'));
+  $('orient-landscape').addEventListener('click', () => setOrientation('landscape'));
   window.addEventListener('message',event => {
     if (event.origin !== location.origin || event.source !== $('preview').contentWindow || !event.data) return;
     const data = event.data;
     if (data.type === 'sky-ready') preview();
     if (data.type === 'sky-select' && ready && pageMode()) chooseLayer(data.id);
     if (data.type === 'sky-transform' && ready && pageMode() && Sky.ids.includes(data.id)) {
-      config.layout = {...config.layout,[data.id]:data.box};
-      config.preset = 'custom';
+      const target = data.orientation === 'landscape' ? 'layoutLandscape' : 'layout';
+      config[target] = {...config[target],[data.id]:data.box};
+      if (target === 'layout') config.preset = 'custom';
       dirty = true;
       editIndex++;
       syncState();

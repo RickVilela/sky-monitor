@@ -57,7 +57,14 @@
     cpu:box(51, 7, 46, 27), gpu:box(51, 37, 46, 27), ram:box(51, 67, 22.5, 15),
     disk:box(74.5, 67, 22.5, 15), audio:box(51, 85, 46, 9),
   };
+  // Posição de um elemento: em pé usa o layout do perfil; deitado usa o layout deitado salvo
+  // no Studio e, para o que não foi mexido, o arranjo automático.
+  function place(config, id, horizontal) {
+    if (!horizontal) return geometry(config, id);
+    const saved = config.layoutLandscape && config.layoutLandscape[id];
+    return fit(saved || landscape[id]);
+  }
   const socketURL = path => (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + path;
-  window.Sky = {ids, labels, base, landscape, gallery, defaults, box, fit, geometry, indicator, clamp, socketURL};
+  window.Sky = {ids, labels, base, landscape, gallery, defaults, box, fit, geometry, place, indicator, clamp, socketURL};
 })();
 
