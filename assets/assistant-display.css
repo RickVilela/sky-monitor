@@ -1,4 +1,9 @@
-.robot-panel,.temperature-panel{box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;padding:.52em .72em;border-radius:.85em;border:1px solid #9cc9eb57;background:#0a1224c9;overflow:hidden}
+.robot-panel,.temperature-panel{box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;padding:.52em .72em;border-radius:.93em;border:1px solid rgba(155,192,228,.36);background:rgba(10,16,30,var(--card-opacity,.75));overflow:hidden;text-shadow:0 1px 3px #0007}
+/* Mesmos estilos dos cartões de CPU/GPU (vidro, tecnológico, minimalista, sólido) */
+[data-style=glass] .robot-panel,[data-style=glass] .temperature-panel{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+[data-style=minimal] .robot-panel,[data-style=minimal] .temperature-panel{border-color:transparent;border-radius:.5em}
+[data-style=tech] .robot-panel,[data-style=tech] .temperature-panel{border-radius:.38em;border-left:2px solid var(--indicator)}
+[data-style=solid] .robot-panel,[data-style=solid] .temperature-panel{background:rgba(10,16,30,var(--card-opacity,.95));border-color:var(--indicator)}
 .robot-panel{display:flex;align-items:center;gap:.66em;--robot-color:#91e9ff}
 #assistant[data-mood=ready] .robot-panel{--robot-color:#91f1b1}
 #assistant[data-mood=attention] .robot-panel{--robot-color:#ffb77c}
@@ -16,6 +21,7 @@
 #robot-timer{font:500 1.08em "IBM Plex Mono",monospace;color:var(--robot-color);white-space:nowrap}
 .temperature-panel{display:flex;flex-direction:column;gap:.15em;padding:.43em .66em}
 .temperature-legend{display:flex;align-items:center;justify-content:space-between;gap:.45em;color:#d6e8ff;font-size:.65em;white-space:nowrap}
+.temperature-legend strong{color:var(--indicator,#78e5fa);font-weight:800;letter-spacing:.11em;text-transform:uppercase;font-size:1.06em}
 .temperature-legend span{color:#9ab1cd}
 #temperature-chart{display:block;width:100%;height:1px;flex:1;min-height:0}
 #temperature-alert{position:absolute;top:6%;left:7%;right:7%;text-align:center;font-size:calc(8 * var(--unit));padding:.14em .25em;font-weight:800;letter-spacing:.09em;background:#4f2026e6;color:#ffdddd;border:1px solid #e68185;border-radius:.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

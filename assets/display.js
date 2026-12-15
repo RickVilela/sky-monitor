@@ -263,6 +263,12 @@
     $('date').hidden = !cfg.clockDate;
     formatter = cfg.clockFormat === '12' ? (cfg.clockSeconds ? seconds12 : time12) : (cfg.clockSeconds ? seconds24 : time24);
     clockMarks();
+    // Cartão do personagem e gráfico de temperatura seguem o mesmo tema dos cartões de CPU/GPU.
+    for (const id of ['assistant','history']) {
+      layers[id].dataset.style = cfg.cardStyle;
+      css(layers[id], {'--indicator':cfg.color, '--card-opacity':cfg.opacity/100});
+    }
+    window.dispatchEvent(new Event('sky-theme'));
     for (const [id, fields] of Object.entries(readables)) {
       const style = Sky.indicator(cfg, id);
       const node = layers[id];

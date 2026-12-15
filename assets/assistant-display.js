@@ -44,7 +44,9 @@
       context.stroke();
     }
     const samples = state.history;
-    for (const [key,color] of [['cpu','#78e5fa'],['gpu','#eea8ff']]) {
+    // CPU na cor de destaque do tema; GPU em branco suave para diferenciar.
+    const accent = getComputedStyle($('history')).getPropertyValue('--indicator').trim() || '#78e5fa';
+    for (const [key,color] of [['cpu',accent],['gpu','#e8eefb']]) {
       context.strokeStyle = context.fillStyle = color;
       context.lineWidth = 1.35;
       context.beginPath();
@@ -180,6 +182,7 @@
   window.SkyPanelAssistant = {visible,usesAudio:() => Boolean(state?.avatarAudio)};
   window.addEventListener('sky-avatar-ready',() => {if (state) render();});
   window.addEventListener('resize', () => requestAnimationFrame(drawHistory));
+  window.addEventListener('sky-theme', () => requestAnimationFrame(drawHistory));
   window.addEventListener('online',update);
   setInterval(update,2600);
   // Repinta mais vezes para a ação começar e terminar na hora certa.
