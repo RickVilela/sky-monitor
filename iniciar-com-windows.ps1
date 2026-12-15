@@ -11,4 +11,5 @@ $link.TargetPath = Join-Path $root '.venv\Scripts\pythonw.exe'
 $link.Arguments = '"' + (Join-Path $root 'servidor.pyw') + '"'
 $link.WorkingDirectory = $root
 $link.Description = 'Servidor do Sky Monitor'
+$link.IconLocation = Join-Path $root 'assets\brand\icone.ico'
 $link.Save()

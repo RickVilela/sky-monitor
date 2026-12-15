@@ -477,6 +477,32 @@ def support_open_logs():
     return no_cache(jsonify(ok=True))
 
 
+def fix_shortcut_icons():
+    """Coloca o ícone do Sky Monitor nos atalhos desta instalação (também em quem instalou antes)."""
+    if os.name != 'nt':
+        return
+    icon = root / 'assets' / 'brand' / 'icone.ico'
+    if not icon.is_file():
+        return
+    try:
+        import pythoncom
+        import win32com.client
+        pythoncom.CoInitialize()
+        shell = win32com.client.Dispatch('WScript.Shell')
+        places = [Path(shell.SpecialFolders('Desktop')) / 'Sky Studio.lnk',
+                  Path(os.environ.get('APPDATA', '')) / 'Microsoft/Windows/Start Menu/Programs/Startup/Sky Monitor.lnk']
+        for link in places:
+            if not link.is_file():
+                continue
+            shortcut = shell.CreateShortcut(str(link))
+            mine = str(root).casefold() in (shortcut.Arguments + shortcut.WorkingDirectory).casefold()
+            if mine and shortcut.IconLocation.split(',')[0].casefold() != str(icon).casefold():
+                shortcut.IconLocation = str(icon)
+                shortcut.Save()
+    except Exception as error:  # ícone é só visual: nunca pode atrapalhar o servidor
+        app.logger.warning('Atalhos: %s', error)
+
+
 @app.get('/extension/status')
 def extension_status():
     local()
@@ -829,5 +855,6 @@ if __name__ == '__main__':
     except OSError as error:
         app.logger.warning('Extensão: %s', error)
     updater.start()
+    threading.Thread(target=fix_shortcut_icons, name='Atalhos', daemon=True).start()
     app.run(host='0.0.0.0', port=port, threaded=True)
 
