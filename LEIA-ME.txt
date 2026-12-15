@@ -24,6 +24,19 @@ PC desligado → tela apagada
   energia de vez, desative na BIOS a opção "USB power in S5"/"ErP" (o nome
   varia). Nesse caso o celular passa a carregar só com o PC ligado.
 
+Montar o celular no gabinete
+
+- Fixe com fita dupla face 3M (tipo VHB). Limpe antes com álcool o ponto do
+  gabinete e o verso do celular. Duas tiras nas pontas bastam.
+- Evite a saída de ar quente da placa de vídeo e não tampe ventoinhas.
+- O cabo USB fica ligado o tempo todo: numa ponta o PC, na outra o celular.
+  Prefira uma porta USB interna ou traseira.
+- Recomendado: ative a proteção de carregamento, para a bateria não ficar
+  sempre em 100% (o que pode estufá-la com o tempo).
+  Samsung: Configurações → Bateria → Proteção da bateria (para em 85%).
+  Outros Android: procure "Proteção da bateria" ou "Carregamento otimizado".
+  iPhone: Ajustes → Bateria → Carregamento → Limite de 80%.
+
 No celular: Fully Kiosk Browser
 
 O painel funciona com o Fully Kiosk Browser grátis. A licença PLUS (paga uma

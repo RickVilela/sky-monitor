@@ -69,6 +69,12 @@
 - **Já instalou:** no Sky Studio, abra *Primeiros passos* → **Enviar e-mail ao suporte**. O e-mail abre pronto com o diagnóstico do seu PC e os últimos erros do log — sem suas mensagens nem sua chave.
 - **Não conseguiu instalar ou quer sugerir algo:** escreva para **henrique.vilela.f159@gmail.com**.
 
+## Montagem no gabinete
+
+- Fixe o celular com **fita dupla face 3M** (tipo VHB), longe da saída de ar quente da placa de vídeo.
+- O **cabo USB fica ligado o tempo todo**, do PC ao celular — ele só carrega; os dados vão pelo Wi-Fi.
+- **Recomendado:** ative a **proteção de carregamento** do celular (Samsung: *Bateria → Proteção da bateria*; iPhone: *Bateria → Carregamento → Limite de 80%*), para a bateria não ficar sempre em 100%.
+
 ## Privacidade
 
 Tudo roda no seu PC e na sua rede. Nada é enviado para servidores do projeto (eles não existem).

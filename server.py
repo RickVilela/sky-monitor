@@ -349,6 +349,7 @@ def setup_status():
         {'id': 'autostart', 'done': startup_registered(), 'optional': False},
         {'id': 'phone', 'done': bool(screens), 'optional': False},
         {'id': 'screen-off', 'done': any(item[4] for item in screens), 'optional': True},
+        {'id': 'mount', 'done': False, 'optional': True},  # marcado à mão no Studio
         {'id': 'sensors', 'done': bool(sensors.get('lhm')), 'optional': True},
         {'id': 'audio', 'done': audio.frame()['status'] == 'ready', 'optional': True},
         {'id': 'extension', 'done': extension['connected'], 'optional': True},

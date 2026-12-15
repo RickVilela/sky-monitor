@@ -69,6 +69,12 @@
         : [checklist(FULLY, 'skyFullyChecks'),
           p('Este item fica verde sozinho quando o Fully libera o controle da tela (os dois itens PLUS de “Tela”). Sem a PLUS, a tela fica toda preta quando o PC desliga, o que no AMOLED parece apagada.')],
     },
+    mount: {
+      title: 'Montar o celular no gabinete',
+      why: 'Fixo, sempre carregando e com a bateria protegida: assim ele pode ficar ligado por anos.',
+      body: () => [checklist(MOUNT, 'skyMountChecks'),
+        p('Sem a proteção de carregamento, a bateria fica sempre em 100% e esquentando, o que pode estufá-la com o tempo.')],
+    },
     sensors: {
       title: 'Mostrar as temperaturas da CPU e da GPU',
       why: 'O Windows não informa temperaturas sozinho. O LibreHardwareMonitor faz isso.',
@@ -129,6 +135,22 @@
     return details;
   }
 
+  const MOUNT = [
+    ['Fixar', [
+      ['Limpe com álcool o ponto do gabinete e o verso do celular (ou da capinha)', false],
+      ['Prenda com fita dupla face 3M (tipo VHB). Duas tiras nas pontas bastam', false],
+      ['Longe da saída de ar quente da placa de vídeo e sem tampar ventoinhas', false],
+    ]],
+    ['Energia', [
+      ['Cabo USB ligado o tempo todo: numa ponta o PC, na outra o celular', false],
+      ['Use uma porta USB interna ou traseira, para o cabo não ficar à mostra', false],
+    ]],
+    ['Proteção da bateria (recomendado)', [
+      ['Samsung: Configurações → Bateria → Proteção da bateria → ligada (para em 85%)', false],
+      ['Outros Android: procure “Proteção da bateria” ou “Carregamento otimizado” em Bateria', false],
+      ['iPhone: Ajustes → Bateria → Carregamento → Limite de 80% (ou Carregamento Otimizado)', false],
+    ]],
+  ];
   const IPHONE = [
     ['Tela sempre acesa', [
       ['Ajustes → Tela e Brilho → Bloqueio Automático: Nunca', false],
@@ -162,6 +184,10 @@
     }
     return row;
   }
+  // Montagem: pronta quando "Fixar" e "Energia" estiverem marcados (proteção da bateria é só do aparelho dela).
+  function mountDone() {
+    return allChecked(MOUNT.slice(0, 2), 'skyMountChecks');
+  }
   function allChecked(groups, key) {
     let saved = {};
     try {saved = JSON.parse(localStorage[key] || '{}') || {};} catch (_) {}
@@ -183,7 +209,7 @@
           saved[label] = box.checked;
           try {localStorage[storageKey] = JSON.stringify(saved);} catch (_) {}
           count.textContent = progress();
-          if (storageKey === 'skyIphoneChecks') render();
+          if (storageKey === 'skyIphoneChecks' || storageKey === 'skyMountChecks') render();
         };
         const text = ui.create('span', '', label);
         if (plus) text.append(ui.create('em', 'plus-tag', 'PLUS'));
@@ -195,9 +221,10 @@
     const progress = () => Object.values(saved).filter(Boolean).length + ' de ' + total + ' ajustes marcados';
     const count = ui.create('p', 'fully-count', progress());
     wrap.prepend(count);
-    const tip = ui.create('p', 'hint', storageKey === 'skyIphoneChecks'
-      ? 'Não achou algum ajuste? Use a busca no topo do app Ajustes.'
-      : 'Não achou algum nome? Use a lupa (busca) no topo do menu Settings do Fully e digite o nome em inglês.');
+    const tip = ui.create('p', 'hint', {
+      skyIphoneChecks:'Não achou algum ajuste? Use a busca no topo do app Ajustes.',
+      skyMountChecks:'A fita 3M VHB segura bem e sai sem marcas puxando devagar, de lado.',
+    }[storageKey] || 'Não achou algum nome? Use a lupa (busca) no topo do menu Settings do Fully e digite o nome em inglês.');
     wrap.append(tip);
     return wrap;
   }
@@ -206,7 +233,8 @@
     if (!status) return;
     // No iPhone, o ajuste da tela é manual: fica pronto quando todos os itens forem marcados.
     const steps = status.steps.map(step => step.id === 'screen-off' && device() === 'iphone'
-      ? {...step, done: allChecked(IPHONE, 'skyIphoneChecks')} : step);
+      ? {...step, done: allChecked(IPHONE, 'skyIphoneChecks')}
+      : step.id === 'mount' ? {...step, done: mountDone()} : step);
     const required = steps.filter(step => !step.optional);
     const done = steps.filter(step => step.done).length;
     $('setup-progress-label').textContent = done + ' de ' + steps.length + ' prontos';
