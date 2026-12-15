@@ -3,6 +3,7 @@ import json
 import re
 import struct
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -49,7 +50,11 @@ class AvatarLibrary:
                 if CUSTOM.fullmatch(key) and (self.directory / f'{key}.glb').is_file()}
 
     def names(self):
-        return {key: value['name'] for key, value in self.catalog().items()}
+        """Só os personagens salvos aparecem como skin; os em teste (rascunho) não."""
+        return {key: value['name'] for key, value in self.catalog().items() if value.get('saved', True)}
+
+    def info(self, key):
+        return self.catalog().get(key)
 
     def add(self, data, filename):
         if len(data) > MAX_BYTES:
@@ -59,13 +64,33 @@ class AvatarLibrary:
         key = 'custom-' + uuid.uuid4().hex[:12]
         with self.lock:
             entries = self.catalog()
+            # Rascunhos abandonados há mais de um dia são apagados.
+            for old, value in list(entries.items()):
+                if not value.get('saved', True) and time.time() - value.get('created', 0) > 86400:
+                    entries.pop(old)
+                    (self.directory / f'{old}.glb').unlink(missing_ok=True)
             if len(entries) >= 20:
                 raise ValueError('A biblioteca aceita até 20 personagens enviados. Remova algum antes.')
             self.directory.mkdir(parents=True, exist_ok=True)
             (self.directory / f'{key}.glb').write_bytes(data)
-            entries[key] = {'name': name, **details}
+            entries[key] = {'name': name, 'saved': False, 'created': int(time.time()), **details}
             write_json(self.catalog_path, entries)
         return key, name, details
+
+    def save(self, key, name):
+        """Confirma o personagem testado (ou renomeia um já salvo)."""
+        name = re.sub(r'\s+', ' ', str(name or '')).strip()[:40]
+        if not name:
+            raise ValueError('Dê um nome para o personagem.')
+        if not CUSTOM.fullmatch(key):
+            return None
+        with self.lock:
+            entries = self.catalog()
+            if key not in entries:
+                return None
+            entries[key].update(name=name, saved=True)
+            write_json(self.catalog_path, entries)
+            return entries[key]
 
     def remove(self, key):
         if not CUSTOM.fullmatch(key):

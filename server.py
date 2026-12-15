@@ -590,6 +590,22 @@ def avatar_file(key):
     return response
 
 
+@app.get('/avatar/custom')
+def avatar_list():
+    local()
+    return no_cache(jsonify([{'id': key, **value} for key, value in avatars.catalog().items() if value.get('saved', True)]))
+
+
+@app.post('/avatar/custom/<key>')
+def avatar_save(key):
+    """Salva o personagem testado no provador com o nome escolhido (ou renomeia)."""
+    local()
+    saved = avatars.save(key, obj(request.get_json()).get('name'))
+    if saved is None:
+        abort(404)
+    return no_cache(jsonify(id=key, **saved))
+
+
 @app.delete('/avatar/custom/<key>')
 def avatar_delete(key):
     local()

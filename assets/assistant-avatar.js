@@ -7,6 +7,91 @@ const supports = isImported;
 
 const boneName = name => name.toLowerCase().replace(/^(?:mixamorig|wolf3d)[_:\-]?/,'').replace(/_\d+$/,'');
 
+// Esqueletos vêm com nomes diferentes (Mixamo, Blender, Ready Player Me, VRM, jogos).
+// Traduz o nome do osso para uma peça conhecida: 'leftarm', 'head', 'hips'...
+function bonePart(raw) {
+  let name = raw.toLowerCase().replace(/^(?:mixamorig\d*|wolf3d|bip\d*|j_bip|def|valvebiped\.bip01|cc_base|rig(?=[_:\-. ]))[_:\-. ]*/,'')
+    .replace(/[_.]\d+$/,'').replace(/[\s_.:\-]+/g,' ').trim();
+  let side = '';
+  if (/\b(left|l)\b|^l |left/.test(name)) side = 'left';
+  else if (/\b(right|r)\b|^r |right/.test(name)) side = 'right';
+  name = name.replace(/\b(left|right|l|r|c)\b/g,'').replace(/left|right/g,'').replace(/\s+/g,'');
+  const part = /^(head)$/.test(name) ? 'head'
+    : /^neck/.test(name) ? 'neck'
+    : /(upperchest|spine2|chest)$/.test(name) ? 'chest'
+    : /^spine1$/.test(name) ? 'spine1'
+    : /^spine$/.test(name) ? 'spine'
+    : /^(hips|pelvis|hip)$/.test(name) ? 'hips'
+    : /(forearm|lowerarm|elbow)/.test(name) ? 'forearm'
+    : /(upperarm|^arm)$/.test(name) ? 'arm'
+    : /^hand$/.test(name) ? 'hand'
+    : /(upleg|thigh|upperleg)$/.test(name) ? 'upleg'
+    : /(^leg|calf|shin|lowerleg|knee)$/.test(name) ? 'leg'
+    : '';
+  if (!part) return '';
+  return ['arm','forearm','hand','upleg','leg'].includes(part) ? (side ? side+part : '') : part;
+}
+
+function deformStatic(scene, pivot, bounds) {
+  const height = Math.max(.01, bounds.max.y - bounds.min.y);
+  const center = bounds.getCenter(new T.Vector3());
+  const shared = {
+    uBend:{value:new T.Vector2()}, uSquash:{value:0}, uTwist:{value:0}, uBreath:{value:0},
+    uMinY:{value:bounds.min.y}, uHeight:{value:height}, uCenter:{value:new T.Vector2(center.x, center.z)},
+  };
+  scene.updateMatrixWorld(true);
+  scene.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    // Posição de cada vértice em relação ao modelo inteiro (a altura decide quanto ele se move).
+    const toModel = mesh.matrixWorld.clone();
+    const fromModel = toModel.clone().invert();
+    const materials = [].concat(mesh.material).map(material => {
+      const copy = material.clone();
+      copy.onBeforeCompile = shader => {
+        Object.assign(shader.uniforms, shared, {uToModel:{value:toModel}, uFromModel:{value:fromModel}});
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `#include <common>
+uniform vec2 uBend; uniform float uSquash, uTwist, uBreath, uMinY, uHeight; uniform vec2 uCenter;
+uniform mat4 uToModel, uFromModel;`)
+          .replace('#include <begin_vertex>', `#include <begin_vertex>
+{
+  vec4 sp = uToModel * vec4(transformed, 1.0);
+  float h = clamp((sp.y - uMinY) / uHeight, 0.0, 1.0);
+  vec2 off = sp.xz - uCenter;
+  float chest = smoothstep(0.42, 0.62, h) * (1.0 - smoothstep(0.72, 0.9, h));
+  off *= 1.0 + uBreath * chest;
+  float sy = 1.0 + uSquash;
+  sp.y = uMinY + (sp.y - uMinY) * sy;
+  off *= inversesqrt(max(sy, 0.3));
+  float a = uTwist * h * h;
+  off = vec2(off.x * cos(a) - off.y * sin(a), off.x * sin(a) + off.y * cos(a));
+  sp.xz = uCenter + off;
+  sp.x += uBend.x * h * h * uHeight;
+  sp.z += uBend.y * h * h * uHeight;
+  transformed = (uFromModel * sp).xyz;
+}`);
+      };
+      copy.customProgramCacheKey = () => 'sky-statue';
+      return copy;
+    });
+    mesh.material = Array.isArray(mesh.material) ? materials : materials[0];
+  });
+  let bendX = 0, bendZ = 0;
+  return {
+    update(pose, t, breath, shift, gaze) {
+      const dance = pose.dance || 0, groove = pose.groove || 0, crouch = pose.crouch || 0;
+      // O topo acompanha com um pequeno atraso (parece ter peso, não um bloco rígido).
+      const targetX = pose.sway*.34 + shift*.03 + dance*groove*.24 + pose.wave*pose.waveSwing*.11 - pose.notice*.06;
+      const targetZ = pose.lean*.7 + pose.nod*.4 - crouch*.18 + pose.cheer*-.05;
+      bendX += (targetX - bendX)*.35; bendZ += (targetZ - bendZ)*.35;
+      shared.uBend.value.set(bendX, bendZ);
+      shared.uTwist.value = pose.look*.7 + gaze.x*.4;
+      shared.uSquash.value = -crouch*.16 + (pose.hop || 0)*.09 + breath*.007 - dance*Math.abs(groove)*.05 + pose.cheer*.03;
+      shared.uBreath.value = breath*.03 + (pose.yawn || 0)*.07;
+    },
+  };
+}
+
 async function loadImported(skin, signal) {
   const {GLTFLoader} = await import('./vendor/loaders/GLTFLoader.js');
   const url = new URL(modelPath(skin),location.origin);
@@ -28,12 +113,18 @@ async function loadImported(skin, signal) {
   const faces = [];
   const bones = new Map();
   let headMesh;
+  const parts = new Map();
   gltf.scene.traverse(part => {
-    if (part.isBone) bones.set(boneName(part.name),part);
+    if (part.isBone) {
+      bones.set(boneName(part.name),part);
+      const known = bonePart(part.name);
+      if (known && !parts.has(known)) parts.set(known,part);
+    }
     if (part.isMesh && boneName(part.name) === 'head') headMesh = part;
     if (part.morphTargetDictionary && part.morphTargetInfluences) faces.push(part);
   });
-  const head = bones.get('head'), spine = bones.get('spine2') || bones.get('spine');
+  const head = parts.get('head'), spine = parts.get('chest') || parts.get('spine1') || parts.get('spine');
+  const neck = parts.get('neck'), hips = parts.get('hips'), lowerSpine = parts.get('spine');
   const faceBounds = headMesh && new T.Box3().setFromObject(headMesh,true);
   const faceSize = faceBounds?.getSize(new T.Vector3());
   const faceCenter = faceBounds?.getCenter(new T.Vector3());
@@ -49,17 +140,23 @@ async function loadImported(skin, signal) {
   let mixer;
   if (gltf.animations.length) {
     mixer = new T.AnimationMixer(gltf.scene);
-    const clip = gltf.animations.find(animation => /idle|stand/i.test(animation.name)) || gltf.animations[0];
+    const clip = gltf.animations.find(animation => /idle|stand|breath/i.test(animation.name)) || gltf.animations[0];
     mixer.clipAction(clip).play();
   }
   const arms = ['right','left'].map((side,index) => ({side:index ? 1 : -1,
-    upper:bones.get(side+'arm'),forearm:bones.get(side+'forearm'),hand:bones.get(side+'hand'),
+    upper:parts.get(side+'arm'),forearm:parts.get(side+'forearm'),hand:parts.get(side+'hand'),
   })).filter(({upper,forearm,hand}) => upper && forearm && hand);
-  const controlled = [head,spine,...arms.flatMap(({upper,forearm,hand}) => [upper,forearm,hand])].filter(Boolean);
+  const legs = ['right','left'].map((side,index) => ({side:index ? 1 : -1,
+    upper:parts.get(side+'upleg'),lower:parts.get(side+'leg')})).filter(({upper,lower}) => upper && lower);
+  const controlled = [head,neck,spine,lowerSpine,hips,...arms.flatMap(({upper,forearm,hand}) => [upper,forearm,hand]),
+    ...legs.flatMap(({upper,lower}) => [upper,lower])].filter((bone,index,all) => bone && all.indexOf(bone) === index);
   const basePose = new Map(controlled.map(bone => [bone,bone.quaternion.clone()]));
   const modelRotation = new T.Quaternion(), parentRotation = new T.Quaternion();
   const wanted = new T.Vector3(), axis = new T.Vector3(), turn = new T.Quaternion();
   const localTurn = new T.Quaternion(), angles = new T.Euler();
+  // Sem ossos de braço não dá para mexer braços: o corpo inteiro se deforma (ver deformStatic).
+  const rigged = arms.length > 0 || Boolean(head && spine);
+  const statue = rigged ? null : deformStatic(gltf.scene, pivot, bounds);
 
   function aim(bone, child, direction, blend) {
     const local = wanted.copy(direction).applyQuaternion(modelRotation)
@@ -73,46 +170,85 @@ async function loadImported(skin, signal) {
     if (bone) bone.quaternion.multiply(localTurn.setFromEuler(angles.set(x,y,z)));
   }
 
+  // Olhar: escolhe um ponto, vai até ele com suavidade e para um pouco, como uma pessoa.
+  const gaze = {x:0, y:0, tx:0, ty:0, next:0};
+  function updateGaze(time, elapsed) {
+    if (time > gaze.next) {
+      gaze.tx = (Math.random()-.5)*.9; gaze.ty = (Math.random()-.5)*.35;
+      if (Math.random() < .35) {gaze.tx = 0; gaze.ty = 0;}
+      gaze.next = time + 1800 + Math.random()*3200;
+    }
+    const k = 1 - Math.exp(-elapsed*4.5);
+    gaze.x += (gaze.tx-gaze.x)*k; gaze.y += (gaze.ty-gaze.y)*k;
+  }
+
   const outer = new T.Vector3(), raised = new T.Vector3();
   function react({mood, blink, time, elapsed, animated, pose}) {
+    const t = time/1000;
+    updateGaze(time, elapsed || 0);
+    const breath = Math.sin(t*Math.PI*2/4.2) * (pose.sleep ? 1.6 : 1);
+    const shift = Math.sin(t*Math.PI*2/7.5);
+    if (statue) {statue.update(pose, t, breath, shift, gaze); applyFaces(); return;}
+
     for (const bone of controlled) bone.quaternion.copy(basePose.get(bone));
     if (mixer && animated) {
       mixer.update(elapsed);
       for (const bone of controlled) basePose.get(bone).copy(bone.quaternion);
     }
-    rotate(spine,pose.lean,pose.look*.28,pose.sway*.48);
-    rotate(head,pose.nod,pose.look,pose.sway);
+    const sway = pose.sway, dance = pose.dance || 0, groove = pose.groove || 0, crouch = pose.crouch || 0;
+    // Quadril: o peso passa de uma perna para a outra; na dança, o quadril balança.
+    rotate(hips, crouch*.18, dance*groove*.12, shift*.035 + dance*groove*.16);
+    // Coluna: respiração, inclinação e o contrapeso do quadril.
+    rotate(lowerSpine, -breath*.012 + pose.lean*.4, pose.look*.12 + gaze.x*.08, -shift*.03 - dance*groove*.08);
+    rotate(spine, -breath*.03 + pose.lean*.6 - crouch*.12, pose.look*.22 + gaze.x*.12, sway*.4 - shift*.02);
+    rotate(neck, pose.nod*.35, gaze.x*.2 + pose.look*.3, sway*.2);
+    rotate(head, pose.nod*.65 + gaze.y + breath*.01, gaze.x*.45 + pose.look*.55, sway*.35 + dance*groove*.12);
     if (!head) {
       figure.rotation.x += pose.nod*.65;
       figure.rotation.z += pose.wave*pose.waveSwing*.09;
-      figure.position.y += pose.wave*.04;
     }
     figure.getWorldQuaternion(modelRotation);
     for (const {side,upper,forearm,hand} of arms) {
-      const motion = side === -1 ? pose.wave : 0;
-      const lift = Math.max(motion,pose.cheer);
+      const waving = side === -1 ? pose.wave : 0;
+      // Na dança, um braço sobe enquanto o outro desce.
+      const pump = dance*Math.max(0, side*groove);
+      const lift = Math.max(waving, pose.cheer*(1-dance), pump);
       if (!mixer) {
-        aim(upper,forearm,outer.set(side*.24,-1,.06),.91);
-        aim(forearm,hand,raised.set(side*.04,-1,.22),.91);
+        // Braços soltos ao lado do corpo, com um leve balanço e o cotovelo relaxado.
+        const swing = shift*.05*side + breath*.015;
+        aim(upper,forearm,outer.set(side*.2,-1,.05+swing),.92);
+        aim(forearm,hand,raised.set(side*.05,-1,.28+swing*2),.92);
       }
       if (lift > 0) {
-        const swing = motion ? pose.waveSwing : 0;
-        aim(upper,forearm,outer.set(side*(motion ? .20 : .32),.29,.64),lift);
-        aim(forearm,hand,raised.set(side*(motion ? -.41+swing*.15 : -.22),motion ? .90 : .65,motion ? .29 : .47),lift);
-        rotate(hand,swing*.13,swing*.16,swing*.26);
+        const wiggle = waving ? pose.waveSwing : pump ? Math.sin(t*9)*.4 : 0;
+        aim(upper,forearm,outer.set(side*(waving ? .22 : .34),.32,.6),lift);
+        aim(forearm,hand,raised.set(side*(waving ? -.38+wiggle*.18 : -.2),waving ? .9 : .7,waving ? .3 : .45),lift);
+        rotate(hand,wiggle*.13,wiggle*.16,wiggle*.28);
       }
     }
-    const weights = {
-      eyeBlinkLeft:blink || pose.sleep ? 1 : 0, eyeBlinkRight:blink || pose.sleep ? 1 : 0,
-      mouthSmile:Math.max(pose.wave*.82,pose.cheer*.9,mood === 'ready' || mood === 'greeting' ? .53 : .13),
-      browInnerUp:mood === 'attention' ? .65 : pose.wave*.38,
-      eyeWideLeft:pose.notice*.45,eyeWideRight:pose.notice*.45,
-      mouthOpen:Math.max(pose.yawn*.85,pose.sleep*.12,mood === 'speaking' ? .18 + .19*Math.abs(Math.sin(time/80)) : 0),
-    };
-    for (const mesh of faces) {
-      for (const [name,value] of Object.entries(weights)) {
-        const index = mesh.morphTargetDictionary[name];
-        if (index != null) mesh.morphTargetInfluences[index] = value;
+    for (const {side,upper,lower} of legs) {
+      // Agachar antes do pulo e dobrar o joelho de apoio na troca de peso.
+      const bend = crouch + Math.max(0, shift*side)*.04 + dance*Math.max(0,-side*groove)*.25;
+      rotate(upper, -bend*.9, 0, 0);
+      rotate(lower, bend*1.6, 0, 0);
+    }
+    applyFaces();
+
+    function applyFaces() {
+      const weights = {
+        eyeBlinkLeft:blink || pose.sleep ? 1 : 0, eyeBlinkRight:blink || pose.sleep ? 1 : 0,
+        mouthSmile:Math.max(pose.wave*.82,pose.cheer*.9,mood === 'ready' || mood === 'greeting' ? .53 : .13),
+        browInnerUp:mood === 'attention' ? .65 : pose.wave*.38,
+        eyeWideLeft:pose.notice*.45,eyeWideRight:pose.notice*.45,
+        eyeLookOutLeft:Math.max(0,-gaze.x), eyeLookInRight:Math.max(0,-gaze.x),
+        eyeLookInLeft:Math.max(0,gaze.x), eyeLookOutRight:Math.max(0,gaze.x),
+        mouthOpen:Math.max(pose.yawn*.85,pose.sleep*.12,mood === 'speaking' ? .18 + .19*Math.abs(Math.sin(time/80)) : 0),
+      };
+      for (const mesh of faces) {
+        for (const [name,value] of Object.entries(weights)) {
+          const index = mesh.morphTargetDictionary[name];
+          if (index != null) mesh.morphTargetInfluences[index] = value;
+        }
       }
     }
   }
@@ -166,8 +302,11 @@ function reactionPose(time, kind, phase, music, mood) {
   const beat = music*Math.sin(time/178);
   // Dormindo: cabeça baixa e respiração lenta.
   const sleep = mood === 'sleep' && !kind ? 1 : 0;
+  // Pulo: agacha antes de cada salto e amortece na volta.
+  const jumpWave = jump ? Math.sin(phase*Math.PI*3/(duration-.3)) : 0;
+  const crouch = jump ? jump*Math.max(0,-jumpWave)*.7 : 0;
   return {
-    sleep,
+    sleep, dance, groove, crouch, hop,
     wave, waveSwing:Math.sin(phase*10), notice, spin,
     cheer:Math.max(cheer,stretch,hop*.7,dance*(.45+.45*Math.abs(groove))),
     yawn:stretch*T.MathUtils.smoothstep(phase,.9,1.6)*(1-T.MathUtils.smoothstep(phase,2.5,3.1)),
@@ -311,7 +450,9 @@ function mount(host, interactive) {
     host.dataset.render = canvas.hidden ? '2d' : '3d';
   }
 
-  return ({skin, mood:state, enabled, music:playing, reaction}) => {
+  let wantFull = false;
+  return ({skin, mood:state, enabled, music:playing, reaction, fullBody}) => {
+    wantFull = Boolean(fullBody);
     musicOn = Boolean(playing);
     if (reaction && Object.hasOwn(reactionDurations,reaction.kind)) {
       const key = reaction.kind+':'+reaction.at;
@@ -327,13 +468,14 @@ function mount(host, interactive) {
         model = undefined;
       }
       lastSkin = skin;
-      full = false;
+      full = wantFull;
       if (interactive) canvas.title = 'Arraste para girar. Dê dois cliques para alternar o enquadramento.';
       {
         loading = new AbortController();
         loadImported(skin,loading.signal).then(imported => {
           if (turn !== generation) {dispose(imported); return;}
           model = imported;
+          if (wantFull) model.frameModel(true);
           scene.add(model.figure);
           resize();
           showRender();

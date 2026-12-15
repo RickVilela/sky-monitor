@@ -316,3 +316,20 @@ h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(25px,3
 .orientation-toggle button,.view-options{white-space:nowrap;flex:none}
 @container (max-width:470px){.stage-panel .panel-label strong{display:none}}
 @container (max-width:330px){.stage-panel .orientation-toggle button{padding:7px 8px}}
+
+/* Provador de personagem */
+.fitting{display:grid;grid-template-columns:minmax(260px,340px) minmax(260px,360px);gap:0;padding:0;border:1px solid #2f3b52;border-radius:16px;background:#121927;color:#edf4ff;overflow:hidden;max-width:calc(100vw - 32px)}
+.fitting::backdrop{background:rgba(3,6,12,.72);backdrop-filter:blur(3px)}
+.fitting-stage{position:relative;display:grid;background:radial-gradient(ellipse at 50% 40%,#24445d,#0d1522 75%);min-height:440px}
+.fitting-avatar{position:relative;display:block;width:100%;height:440px}
+.fitting-avatar canvas{width:100%!important;height:100%!important;display:block}
+.fitting-caption{position:absolute;left:0;right:0;bottom:14px;margin:0;text-align:center;font-weight:800;color:#dff6ff;text-shadow:0 2px 8px #000}
+.fitting-side{display:grid;gap:12px;align-content:start;padding:22px}
+.fitting-side h2{margin:0;font-size:20px}
+.fitting-label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#aebdd3;margin:6px 0 0}
+.fitting-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+@media(max-width:700px){.fitting{grid-template-columns:1fr}.fitting-stage,.fitting-avatar{min-height:300px;height:300px}}
+.own-list{display:grid;gap:6px;width:100%}
+.own-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #2c374c;border-radius:8px}
+.own-row span{flex:1;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own-row .button{min-height:30px;padding:0 9px;font-size:12px}

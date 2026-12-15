@@ -173,47 +173,40 @@
       skins.append(option);
     }
     skin.append(skins);
-    // Personagem próprio: a pessoa envia um modelo .glb e ele vira mais uma skin.
-    const upload = document.createElement('input');
-    upload.type = 'file';
-    upload.accept = '.glb';
-    upload.hidden = true;
-    upload.onchange = async () => {
-      const file = upload.files[0];
-      upload.value = '';
-      if (!file) return;
-      if (file.size > 30*1024*1024) {ui.message('O modelo passa de 30 MB. Reduza as texturas ou use outro modelo.',true); return;}
-      ui.message('Enviando '+file.name+'…');
-      try {
-        const form = new FormData();
-        form.append('file',file);
-        const added = await ui.request('/avatar/upload',{method:'POST',body:form});
-        const fresh = await ui.request('/assistant/settings');
-        apply(fresh);
-        draft.robotSkin = added.id;
-        paintAvatar($('studio-robot-face'),added.id);
-        ui.renderInspector();
-        ui.message(added.animated
-          ? added.name+' adicionado. Clique em Salvar preferências para usar no painel.'
-          : added.name+' adicionado. Ele não tem animação própria, então fica mais parado. Clique em Salvar preferências para usar.');
-      } catch (error) {ui.message(error.message,true);}
-    };
+    // Personagem próprio: procurar → baixar → importar → provador → salvar com nome.
     const own = ui.create('div','own-avatars');
-    own.append(ui.create('p','hint','Tem um personagem 3D? Envie um arquivo .glb (até 30 MB). No Sketchfab, baixe como “glTF Binary”; no Blender, exporte como .glb; o Ready Player Me também gera .glb.'),
-      ui.button('Enviar meu personagem (.glb)',() => upload.click(),'quiet','upload'),upload);
-    for (const [id,name] of data.skins.filter(([id]) => id.startsWith('custom-'))) {
-      own.append(ui.button('Remover “'+name+'”',async () => {
-        if (!confirm('Remover o personagem “'+name+'” deste PC?')) return;
-        try {
-          await ui.request('/avatar/custom/'+id,{method:'DELETE'});
-          const fresh = await ui.request('/assistant/settings');
-          if (draft.robotSkin === id) draft.robotSkin = fresh.preferences.robotSkin;
-          apply(fresh);
-          paintAvatar($('studio-robot-face'),draft.robotSkin);
-          ui.renderInspector();
-          ui.message(name+' removido.');
-        } catch (error) {ui.message(error.message,true);}
-      },'quiet danger'));
+    const after = async id => {
+      const fresh = await ui.request('/assistant/settings');
+      if (id && fresh.skins.some(([key]) => key === id)) draft.robotSkin = id;
+      else if (!fresh.skins.some(([key]) => key === draft.robotSkin)) draft.robotSkin = fresh.preferences.robotSkin;
+      apply(fresh);
+      paintAvatar($('studio-robot-face'),draft.robotSkin);
+      ui.renderInspector();
+    };
+    const find = ui.create('a','button quiet','1. Procurar modelos grátis');
+    find.href = SkyFitting.SEARCH;
+    find.target = '_blank';
+    find.rel = 'noopener';
+    own.append(ui.create('p','hint','Tenha seu próprio personagem: procure um modelo, baixe no formato .glb (no Sketchfab: Download → glTF Binary) e importe. Você vê ele se mexendo antes de salvar.'),
+      find, ui.button('2. Importar modelo baixado (.glb)',() => SkyFitting.importFile(ui, after),'primary','upload'));
+    const mine = data.skins.filter(([id]) => id.startsWith('custom-'));
+    if (mine.length) {
+      const list = ui.create('div','own-list');
+      for (const [id,name] of mine) {
+        const row = ui.create('div','own-row');
+        row.append(ui.create('span','',name),
+          ui.button('Testar e renomear',async () => {
+            const all = await ui.request('/avatar/custom');
+            SkyFitting.open(ui,{...(all.find(item => item.id === id) || {id,name}),saved:true},after);
+          },'quiet'),
+          ui.button('Remover',async () => {
+            if (!confirm('Remover o personagem “'+name+'” deste PC?')) return;
+            try {await ui.request('/avatar/custom/'+id,{method:'DELETE'}); await after(null); ui.message(name+' removido.');}
+            catch (error) {ui.message(error.message,true);}
+          },'quiet danger'));
+        list.append(row);
+      }
+      own.append(ui.create('p','fitting-label','Meus personagens'), list);
     }
     skin.append(own);
     night.append(toggle('night','Ativar por horário'),ui.pair(control('nightStart','Início',{type:'time'}),control('nightEnd','Fim',{type:'time'})),
