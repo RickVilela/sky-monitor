@@ -24,7 +24,7 @@ from config_store import (DEFAULTS, ID, MEDIA_EXTENSIONS, clean_config, obj, rea
                           revision, text, write_json)
 from win_audio import AudioSpectrum
 
-VERSION = '4.0.3-beta'
+VERSION = '4.0.4-beta'
 SUPPORT_EMAIL = 'henrique.vilela.f159@gmail.com'
 root = Path(__file__).resolve().parent
 data_dir = Path(os.environ.get('SKY_DATA_DIR', root))
@@ -47,7 +47,8 @@ DISPLAY_FILES = ('index.html', 'assets/fonts.css', 'assets/display.css', 'assets
                  )
 
 app = Flask(__name__, static_folder='assets', static_url_path='/assets')
-app.config.update(MAX_CONTENT_LENGTH=101*1024*1024, SOCK_SERVER_OPTIONS={'ping_interval': 15})
+# Arquivos são sempre revalidados (304 quando não mudaram): depois de atualizar, ninguém fica com versão velha.
+app.config.update(MAX_CONTENT_LENGTH=101*1024*1024, SOCK_SERVER_OPTIONS={'ping_interval': 15}, SEND_FILE_MAX_AGE_DEFAULT=0)
 sock = Sock(app)
 updater = Updater(root, data_dir, VERSION, app.logger)
 
@@ -201,7 +202,10 @@ def index():
 @app.get('/editor')
 def editor():
     local()
-    return no_cache(send_from_directory(root, 'editor.html'))
+    # Carimba os arquivos do Studio com a versão atual, para o navegador nunca usar um estilo antigo.
+    stamp = revision([(path.name, path.stat().st_mtime_ns) for path in sorted((root / 'assets').glob('*.*'))])
+    html = re.sub(r'(/assets/[\w./-]+\.(?:css|js))\?v=[\w.]+', r'\1?v=' + stamp, (root / 'editor.html').read_text(encoding='utf-8'))
+    return no_cache(app.response_class(html, mimetype='text/html'))
 
 
 @app.get('/config')
