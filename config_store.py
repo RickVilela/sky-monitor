@@ -147,6 +147,7 @@ def indicators(value):
         'showModel': boolean, 'showPrimary': boolean, 'showSecondary': boolean,
         'secondaryColor': color,
         'presentation': lambda v: choice(v, ('ring', 'bar', 'number')),
+        'drives': lambda v: [str(d)[:24] for d in v if isinstance(d, str)][:8] if isinstance(v, list) else [],
     }
     return {
         key: {name: validators[name](val) for name, val in obj(item).items() if name in validators}

@@ -154,9 +154,17 @@
   }
 
   function updateMetrics() {
-    const d = telemetry || {};
+    let d = telemetry || {};
     $('connection').dataset.online = String(Boolean(telemetry));
     $('connection-label').textContent = telemetry ? 'ONLINE' : 'OFFLINE';
+    // Vários discos: o cartão alterna entre os escolhidos a cada 6 segundos.
+    const diskStyle = Sky.indicator(cfg, 'disk');
+    const wanted = diskStyle.drives || [];
+    const drives = (d.disks || []).filter(item => wanted.includes(item.name));
+    const drive = drives.length ? drives[Math.floor(Date.now()/6000) % drives.length] : null;
+    if (drive) d = {...d, disk:drive.percent, disk_total:drive.total};
+    readables.disk.label.textContent = !drive || (drive.system && drives.length === 1) ? diskStyle.label
+      : drive.system ? 'SISTEMA '+drive.name : 'DISCO '+drive.name;
     for (const [id, fields] of Object.entries(readables)) {
       const hasTwo = twoReadings.has(id);
       const disk = id === 'disk';

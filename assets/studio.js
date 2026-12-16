@@ -370,8 +370,39 @@
         nested('showSecondary',id === 'cpu' || id === 'gpu' ? 'Exibir utilização' : 'Exibir leitura secundária',{type:'checkbox'}),
       );
       if (id === 'cpu' || id === 'gpu') styles.append(nested('showModel','Exibir modelo',{type:'checkbox'}));
+      if (id === 'disk') styles.append(driveChooser(current));
     }
     return [summary,elements,geometryFields(),styles];
+  }
+
+  // Escolha dos discos: com mais de um marcado, o cartão alterna entre eles.
+  function driveChooser(current) {
+    const box = create('div','drive-chooser');
+    box.append(create('strong','','Discos mostrados'),
+      create('small','','Marque mais de um e o cartão alterna entre eles a cada 6 segundos.'));
+    const list = create('div','drive-list','Procurando discos…');
+    box.append(list);
+    fetch('/studio/disks').then(r => r.json()).then(disks => {
+      list.textContent = '';
+      const chosen = current.drives?.length ? current.drives : disks.filter(d => d.system).map(d => d.name);
+      for (const disk of disks) {
+        const row = create('label','drive-row');
+        const check = create('input');
+        check.type = 'checkbox';
+        check.checked = chosen.includes(disk.name);
+        check.onchange = () => {
+          const marked = [...list.querySelectorAll('input')].filter(i => i.checked).map(i => i.dataset.name);
+          config.indicators = {...config.indicators,disk:{...config.indicators.disk,drives:marked}};
+          edited();
+        };
+        check.dataset.name = disk.name;
+        row.append(check,create('span','',disk.name+(disk.system ? ' (sistema)' : '')),
+          create('small','',disk.total+' GB · '+Math.round(disk.percent)+'% usado'));
+        list.append(row);
+      }
+      if (!disks.length) list.textContent = 'Nenhum disco encontrado.';
+    }).catch(() => {list.textContent = 'Não foi possível listar os discos.';});
+    return box;
   }
 
   function chooseLayer(id) {

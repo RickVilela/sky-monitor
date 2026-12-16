@@ -152,6 +152,11 @@
     ]],
   ];
   const IPHONE = [
+    ['Tela cheia (sem a barra do Safari)', [
+      ['No iPhone, abra o endereço do painel no Safari (o mesmo que aparece aqui no Studio)', false],
+      ['Toque em Compartilhar (quadrado com a seta para cima) → “Adicionar à Tela de Início” → Adicionar', false],
+      ['Abra sempre pelo ícone novo do Sky Monitor: ele abre em tela cheia, sem barra', false],
+    ]],
     ['Tela sempre acesa', [
       ['Ajustes → Tela e Brilho → Bloqueio Automático: Nunca', false],
       ['Ajustes → Bateria → Modo de Pouca Energia: desligado (ele força o bloqueio da tela)', false],

@@ -24,7 +24,7 @@ from config_store import (DEFAULTS, ID, MEDIA_EXTENSIONS, clean_config, obj, rea
                           revision, text, write_json)
 from win_audio import AudioSpectrum
 
-VERSION = '4.0.6-beta'
+VERSION = '4.0.7-beta'
 SUPPORT_EMAIL = 'henrique.vilela.f159@gmail.com'
 root = Path(__file__).resolve().parent
 data_dir = Path(os.environ.get('SKY_DATA_DIR', root))
@@ -266,6 +266,11 @@ def addresses():
     except OSError:
         pass
     return sorted(ips)
+
+
+@app.get('/studio/disks')
+def studio_disks():
+    return jsonify(list_disks())
 
 
 @app.get('/studio/status')
@@ -772,6 +777,25 @@ def parse_sensors(tree):
     return out
 
 
+def list_disks():
+    """Discos fixos do PC (C:, D:...), sem leitor de CD, pendrive ou unidade de rede."""
+    system = (os.environ.get('SystemDrive', 'C:') if os.name == 'nt' else '/').upper()
+    found = []
+    for part in psutil.disk_partitions(all=False):
+        if os.name == 'nt' and ('cdrom' in part.opts or 'removable' in part.opts or not part.fstype):
+            continue
+        name = part.device.rstrip('\\/').upper() if os.name == 'nt' else part.mountpoint
+        try:
+            use = psutil.disk_usage(part.mountpoint)
+        except OSError:
+            continue
+        if any(d['name'] == name for d in found) or use.total < 2**30:
+            continue
+        found.append(dict(name=name, percent=use.percent, total=round(use.total/2**30), system=name == system))
+    found.sort(key=lambda d: (not d['system'], d['name']))
+    return found[:8]
+
+
 class HardwareSampler:
     def __init__(self):
         self.latest = None
@@ -783,7 +807,8 @@ class HardwareSampler:
         ram = psutil.virtual_memory()
         disk = psutil.disk_usage(os.environ.get('SystemDrive', 'C:')+'\\' if os.name == 'nt' else '/')
         return dict(cpu_load=psutil.cpu_percent(), ram=ram.percent, ram_used=round(ram.used/2**30, 1),
-                    ram_total=round(ram.total/2**30, 1), disk=disk.percent, disk_total=round(disk.total/2**30))
+                    ram_total=round(ram.total/2**30, 1), disk=disk.percent, disk_total=round(disk.total/2**30),
+                    disks=list_disks())
 
     def sensors_worker(self):
         target = os.environ.get('SKY_LHM_URL')
