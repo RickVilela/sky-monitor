@@ -385,6 +385,30 @@ def startup_registered():
         return False
 
 
+_public_cache = [0.0, []]
+
+
+def public_networks():
+    """Redes do Windows marcadas como Públicas: nelas o firewall bloqueia o celular."""
+    if os.name != 'nt':
+        return []
+    if time.monotonic() - _public_cache[0] < 20:
+        return _public_cache[1]
+    import subprocess
+    found = []
+    try:
+        out = subprocess.run(['powershell', '-NoProfile', '-Command',
+                              "Get-NetConnectionProfile | Where-Object {$_.NetworkCategory -eq 'Public' -and "
+                              "$_.IPv4Connectivity -eq 'Internet'} | ForEach-Object {$_.InterfaceAlias}"],
+                             capture_output=True, text=True, timeout=10,
+                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout
+        found = [line.strip()[:60] for line in out.splitlines() if line.strip()][:4]
+    except (OSError, subprocess.SubprocessError):
+        pass
+    _public_cache[:] = [time.monotonic(), found]
+    return found
+
+
 @app.get('/setup/status')
 def setup_status():
     """Checklist do tutorial: cada item é detectado sozinho, sem a pessoa marcar nada."""
@@ -406,7 +430,17 @@ def setup_status():
     ]
     return no_cache(jsonify(steps=steps, urls=[f'http://{ip}:{port}/' for ip in addresses()],
                             phoneSeen=bool(display_clients),
-                            iphoneSeen=any(item[5] for item in display_clients.values())))
+                            iphoneSeen=any(item[5] for item in display_clients.values()),
+                            publicNetworks=public_networks()))
+
+
+@app.post('/setup/open-network')
+def setup_open_network():
+    """Abre Configurações → Rede e Internet, onde a pessoa troca a rede para Privada."""
+    local()
+    if os.name == 'nt':
+        os.startfile('ms-settings:network-status')
+    return no_cache(jsonify(ok=True))
 
 
 @app.post('/setup/autostart')

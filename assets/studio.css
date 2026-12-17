@@ -336,3 +336,4 @@ h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(25px,3
 
 .drive-chooser{display:grid;gap:.35rem;margin-top:.4rem}.drive-chooser small{opacity:.7}
 .drive-list{display:grid;gap:.3rem}.drive-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;padding:.45rem .6rem;border:1px solid #ffffff1f;border-radius:.6rem;cursor:pointer}
+.network-alert{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#3a1f26;border:1px solid #b5566a;color:#ffe2e8;font-size:13px;line-height:1.5}.network-alert strong{display:block;font-size:14px;margin-bottom:4px}.network-alert p{margin:0 0 6px}.network-alert ol,.network-alert ul{margin:0 0 10px;padding-left:20px}

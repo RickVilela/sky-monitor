@@ -255,6 +255,7 @@
       openStep = steps.find(step => !step.done)?.id || '';
     }
     const container = $('setup-steps');
+    networkWarning(container);
     container.replaceChildren(...steps.map((step, index) => {
       const info = STEPS[step.id];
       const item = ui.create('section', 'setup-step');
@@ -283,6 +284,35 @@
       summary.lastElementChild.textContent = done + ' de ' + steps.length + ' prontos';
     }
     window.dispatchEvent(new CustomEvent('sky-setup', {detail: {done, total: steps.length, essentials}}));
+  }
+
+  // Rede "Pública" no Windows: o firewall bloqueia o celular (comum depois de atualização do Windows).
+  function networkWarning(container) {
+    let box = $('setup-network');
+    const names = status.publicNetworks || [];
+    if (!names.length) {box?.remove(); return;}
+    if (!box) {
+      box = ui.create('div', 'network-alert');
+      box.id = 'setup-network';
+      box.setAttribute('role', 'alert');
+      container.before(box);
+    }
+    const key = names.join('|');
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.replaceChildren(
+      ui.create('strong', '', '⚠️ O Windows está bloqueando o celular'),
+      ui.create('p', '', 'A rede “' + names.join('”, “') + '” está como Pública. Nesse modo o Windows não deixa o celular falar com o PC e o painel mostra “address unreachable”. Isso costuma acontecer depois de uma atualização do Windows ou ao trocar de roteador.'),
+      list([
+        'Abra Configurações → Rede e Internet.',
+        'Clique na sua conexão (Wi-Fi ou Ethernet).',
+        'Em “Tipo de perfil de rede”, marque Rede privada.',
+        'Recarregue o painel no celular. Este aviso some sozinho.',
+      ]));
+    const open = ui.create('button', 'button', 'Abrir configurações de rede');
+    open.type = 'button';
+    open.onclick = () => ui.request('/setup/open-network', {method: 'POST'}).catch(() => {});
+    box.append(open);
   }
 
   async function refresh() {
