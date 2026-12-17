@@ -79,6 +79,8 @@ Se não achar algum nome, use a lupa (busca) no topo do menu Settings.
 5. Tela apaga com o PC desligado (PLUS)
    - Advanced Web Settings → Enable JavaScript Interface: ligado (PLUS)
    - Device Management → Device Admin: ligado (PLUS)
+   - Power Settings → Prevent Sleep while Screen Off: ligado (PLUS) — sem isso o
+     celular dorme, perde o Wi-Fi e não acende quando o PC liga
    - Screensaver e Motion Detection: desligados
 
 No iPhone ou iPad

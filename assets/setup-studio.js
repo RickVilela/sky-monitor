@@ -119,6 +119,8 @@
     ['Tela apaga com o PC desligado', [
       ['Advanced Web Settings → Enable JavaScript Interface: ligado', true],
       ['Device Management → Device Admin (ou “Enable Device Admin”): ligado', true],
+      ['Power Settings → Prevent Sleep while Screen Off: ligado (sem isto o celular dorme, perde o Wi-Fi e não acende quando o PC liga)', true],
+      ['Android → Wi-Fi → Avançado → Manter Wi-Fi ligado durante a suspensão: Sempre (se o seu celular tiver essa opção)', false],
       ['Screensaver / Motion Detection: desligados (o Sky Monitor controla a tela)', false],
     ]],
   ];
